@@ -1,7 +1,7 @@
 // 5. Perfil do Estudante (Gamificação, pontuação e progresso)
 export type Usuario = {
   id?: string;
-  id_usuario: string;
+  // id_usuario: string;
   nome: string;
   email: string;
   pontuacao: number;

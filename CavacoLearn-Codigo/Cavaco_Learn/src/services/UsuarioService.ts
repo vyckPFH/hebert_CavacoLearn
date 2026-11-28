@@ -22,7 +22,7 @@ export async function cadastrarUsuario(
   const ref = doc(collection(db, COLECAO), id);
   const novoPerfil: Usuario = {
     id,
-    id_usuario: id,
+    // id_usuario: id,
     nome: dados.nome.trim(),
     email: emailNormalizado,
     pontuacao: 0,
