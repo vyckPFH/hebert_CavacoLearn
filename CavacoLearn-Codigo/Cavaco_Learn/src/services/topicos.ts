@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   addDoc,
+  getDoc,
   getDocs,
   updateDoc,
   deleteDoc,
@@ -25,10 +26,19 @@ export async function adicionarTopico(dados: Omit<Topico, "id">): Promise<string
 export async function listarTopicosPorNivel(nivelId: string): Promise<Topico[]> {
   const q = query(collection(db, COLECAO), where("nivelId", "==", nivelId));
   const snapshot = await getDocs(q);
-  return snapshot.docs.map((doc) => ({
+  const lista = snapshot.docs.map((doc) => ({
     id: doc.id,
     ...(doc.data() as Omit<Topico, "id">),
   }));
+  lista.sort((a, b) => a.ordem - b.ordem);
+  return lista;
+}
+
+export async function buscarTopico(id: string): Promise<Topico | null> {
+  const ref = doc(db, COLECAO, id);
+  const snapshot = await getDoc(ref);
+  if (!snapshot.exists()) return null;
+  return { id: snapshot.id, ...(snapshot.data() as Omit<Topico, "id">) };
 }
 
 export async function atualizarTopico(id: string, dados: Partial<Topico>): Promise<void> {

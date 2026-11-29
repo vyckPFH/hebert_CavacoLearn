@@ -1,20 +1,13 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { useState } from 'react';
+import { router } from 'expo-router';
 import { createUserWithEmailAndPassword } from 'firebase/auth';
 import { Cabecalho, Input, Button } from '../componentes';
 import { auth } from '../services/firebase';
 import { cadastrarUsuario, verificarEmailJaCadastrado } from '../services/UsuarioService';
 import { carregarUsuarioLogado } from '../services/SessaoService';
 
-type TelaCadastroProps = {
-  aoNavegarParaLogin: () => void;
-  aoSucessoCadastro: () => void;
-};
-
-export default function TelaCadastro({
-  aoNavegarParaLogin,
-  aoSucessoCadastro,
-}: TelaCadastroProps) {
+export default function TelaCadastro() {
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -53,7 +46,7 @@ export default function TelaCadastro({
         console.warn('Aviso: Perfil não pôde ser gravado no Firestore imediatamente:', errDb);
       }
       await carregarUsuarioLogado(credencial.user.uid);
-      aoSucessoCadastro();
+      router.replace('/inicio');
     } catch (erro: any) {
       console.warn('Erro ao cadastrar no Firebase:', erro);
       const codigo = erro?.code || '';
@@ -79,7 +72,7 @@ export default function TelaCadastro({
       <Cabecalho
         titulo="CRIAR CONTA"
         subtitulo="Cadastre-se para iniciar seus estudos"
-        aoVoltar={aoNavegarParaLogin}
+        aoVoltar={() => router.back()}
       />
 
       <View style={estilos.formulario}>
@@ -129,7 +122,7 @@ export default function TelaCadastro({
 
         <TouchableOpacity
           style={estilos.linkContainer}
-          onPress={aoNavegarParaLogin}
+          onPress={() => router.back()}
           activeOpacity={0.7}
         >
           <Text style={estilos.link}>Já tem conta? Faça login</Text>

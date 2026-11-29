@@ -1,21 +1,27 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { Cabecalho, MissionCard } from '../componentes';
 import { getUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
 import { atualizarUsuario } from '../services/UsuarioService';
 import { Missao, Usuario } from '../types';
 import { mostrarAlerta } from '../utils/alerta';
 
-type TelaMissoesProps = {
-  aoVoltar: () => void;
-  aoNavegarAba?: (aba: string) => void;
-};
-
-export default function TelaMissoes({
-  aoVoltar,
-}: TelaMissoesProps) {
-  const usuario = getUsuarioLogado() as Usuario | null;
+export default function TelaMissoes() {
+  const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
   const [carregandoId, setCarregandoId] = useState<string | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      const usuarioAtual = getUsuarioLogado();
+      if (!usuarioAtual) {
+        router.replace('/');
+        return;
+      }
+      setUsuario({ ...usuarioAtual });
+    }, [])
+  );
+
   const nomeExibicao = usuario?.nome || 'Nick';
 
   const missoes: (Missao & { meta: number })[] = [
@@ -54,9 +60,13 @@ export default function TelaMissoes({
         pontuacao: novaPontuacao,
       });
 
-      usuario.missoes_concluidas = novasMissoes;
-      usuario.pontuacao = novaPontuacao;
-      setUsuarioLogadoLocal(usuario);
+      const atualizado: Usuario = {
+        ...usuario,
+        missoes_concluidas: novasMissoes,
+        pontuacao: novaPontuacao,
+      };
+      setUsuario(atualizado);
+      setUsuarioLogadoLocal(atualizado);
 
       mostrarAlerta('Parabéns!', `Você resgatou +${m.pontosRecompensa} pontos!`);
     } catch (erro) {
@@ -70,7 +80,7 @@ export default function TelaMissoes({
     <View style={estilos.tela}>
       <Cabecalho
         subtitulo={`Olá, ${nomeExibicao} !`}
-        aoVoltar={aoVoltar}
+        aoVoltar={() => router.back()}
       />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>

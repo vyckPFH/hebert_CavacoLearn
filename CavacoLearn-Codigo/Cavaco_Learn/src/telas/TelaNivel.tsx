@@ -1,49 +1,66 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Cabecalho, TopicCard, ExerciseCard } from '../componentes';
+import { buscarNivel } from '../services/niveis';
 import { listarTopicosPorNivel } from '../services/topicos';
 import { listarExerciciosPorNivel } from '../services/exercicios';
 import { getUsuarioLogado } from '../services/SessaoService';
 import { Nivel, Topico, Exercicio, Usuario } from '../types';
 
-type TelaNivelProps = {
-  nivel: Nivel;
-  aoVoltar: () => void;
-  aoSelecionarTopico: (topico: Topico) => void;
-  aoSelecionarExercicio: (exercicio: Exercicio) => void;
-  aoNavegarAba?: (aba: string) => void;
-};
-
-export default function TelaNivel({
-  nivel,
-  aoVoltar,
-  aoSelecionarTopico,
-  aoSelecionarExercicio,
-}: TelaNivelProps) {
-  const usuario = getUsuarioLogado() as Usuario | null;
+export default function TelaNivel() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
+  const [nivel, setNivel] = useState<Nivel>({
+    id: id || 'nivel_1',
+    titulo: 'Nível 1 - Introdução',
+    ordem: 1,
+    descricao: 'Primeiros passos no cavaquinho',
+  });
   const [topicos, setTopicos] = useState<Topico[]>([]);
   const [exercicios, setExercicios] = useState<Exercicio[]>([]);
   const [carregando, setCarregando] = useState(true);
 
-  useEffect(() => {
-    if (!nivel.id) return;
-    async function carregar() {
-      setCarregando(true);
-      try {
-        const [listaTopicos, listaExercicios] = await Promise.all([
-          listarTopicosPorNivel(nivel.id!),
-          listarExerciciosPorNivel(nivel.id!),
-        ]);
-        setTopicos(listaTopicos);
-        setExercicios(listaExercicios);
-      } catch (erro) {
-        console.error('Erro ao carregar conteúdos:', erro);
-      } finally {
-        setCarregando(false);
+  useFocusEffect(
+    useCallback(() => {
+      const usuarioAtual = getUsuarioLogado();
+      if (!usuarioAtual) {
+        router.replace('/');
+        return;
       }
-    }
-    carregar();
-  }, [nivel.id]);
+      setUsuario({ ...usuarioAtual });
+
+      const nivelId = id || 'nivel_1';
+      let ativo = true;
+
+      async function carregar() {
+        setCarregando(true);
+        try {
+          const [nivelEncontrado, listaTopicos, listaExercicios] = await Promise.all([
+            buscarNivel(nivelId),
+            listarTopicosPorNivel(nivelId),
+            listarExerciciosPorNivel(nivelId),
+          ]);
+          if (!ativo) return;
+
+          if (nivelEncontrado) {
+            setNivel(nivelEncontrado);
+          }
+          setTopicos(listaTopicos);
+          setExercicios(listaExercicios);
+        } catch (erro) {
+          console.error('Erro ao carregar conteúdos:', erro);
+        } finally {
+          if (ativo) setCarregando(false);
+        }
+      }
+
+      carregar();
+      return () => {
+        ativo = false;
+      };
+    }, [id])
+  );
 
   const nomeExibicao = usuario?.nome || 'Nick';
 
@@ -51,7 +68,7 @@ export default function TelaNivel({
     <View style={estilos.tela}>
       <Cabecalho
         subtitulo={`Olá, ${nomeExibicao} !`}
-        aoVoltar={aoVoltar}
+        aoVoltar={() => router.back()}
       />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>
@@ -75,7 +92,11 @@ export default function TelaNivel({
                       key={topico.id}
                       topico={topico}
                       concluido={feito}
-                      aoAcessar={() => aoSelecionarTopico(topico)}
+                      aoAcessar={() => {
+                        if (topico.id) {
+                          router.push('/conteudo/topico/' + topico.id);
+                        }
+                      }}
                     />
                   );
                 })
@@ -91,7 +112,11 @@ export default function TelaNivel({
                         key={exercicio.id}
                         exercicio={exercicio}
                         concluido={feito}
-                        aoAcessar={() => aoSelecionarExercicio(exercicio)}
+                        aoAcessar={() => {
+                          if (exercicio.id) {
+                            router.push('/conteudo/exercicio/' + exercicio.id);
+                          }
+                        }}
                       />
                     );
                   })}

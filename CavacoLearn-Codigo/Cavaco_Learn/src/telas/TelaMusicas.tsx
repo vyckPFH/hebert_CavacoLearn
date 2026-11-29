@@ -1,30 +1,41 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { Cabecalho, MusicCard } from '../componentes';
 import { listarMusicas } from '../services/musicas';
 import { getUsuarioLogado } from '../services/SessaoService';
 import { Musica, Usuario } from '../types';
 
-type TelaMusicasProps = {
-  aoVoltar: () => void;
-  aoSelecionarMusica: (musica: Musica) => void;
-  aoNavegarAba?: (aba: string) => void;
-};
-
-export default function TelaMusicas({
-  aoVoltar,
-  aoSelecionarMusica,
-}: TelaMusicasProps) {
-  const usuario = getUsuarioLogado() as Usuario | null;
+export default function TelaMusicas() {
+  const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
   const [musicas, setMusicas] = useState<Musica[]>([]);
   const [carregando, setCarregando] = useState(true);
 
-  useEffect(() => {
-    listarMusicas()
-      .then(setMusicas)
-      .catch(console.error)
-      .finally(() => setCarregando(false));
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      const usuarioAtual = getUsuarioLogado();
+      if (!usuarioAtual) {
+        router.replace('/');
+        return;
+      }
+      setUsuario({ ...usuarioAtual });
+
+      let ativo = true;
+      setCarregando(true);
+      listarMusicas()
+        .then((lista) => {
+          if (ativo) setMusicas(lista);
+        })
+        .catch(console.error)
+        .finally(() => {
+          if (ativo) setCarregando(false);
+        });
+
+      return () => {
+        ativo = false;
+      };
+    }, [])
+  );
 
   const pontos = usuario?.pontuacao || 0;
   const nomeExibicao = usuario?.nome || 'Nick';
@@ -33,7 +44,7 @@ export default function TelaMusicas({
     <View style={estilos.tela}>
       <Cabecalho
         subtitulo={`Olá, ${nomeExibicao} !`}
-        aoVoltar={aoVoltar}
+        aoVoltar={() => router.back()}
       />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>
@@ -45,14 +56,20 @@ export default function TelaMusicas({
             <Text style={estilos.textoVazio}>Nenhuma música cadastrada no momento.</Text>
           ) : (
             musicas.map((m) => {
-              const liberada = pontos >= (m.pontuacaoDesbloqueio || 0) || Boolean(m.id && usuario?.musicas_desbloqueadas?.includes(m.id));
+              const liberada =
+                pontos >= (m.pontuacaoDesbloqueio || 0) ||
+                Boolean(m.id && usuario?.musicas_desbloqueadas?.includes(m.id));
               return (
                 <MusicCard
                   key={m.id}
                   musica={m}
                   desbloqueada={liberada}
                   pontosUsuario={pontos}
-                  aoAcessar={() => aoSelecionarMusica(m)}
+                  aoAcessar={() => {
+                    if (m.id) {
+                      router.push('/conteudo/musica/' + m.id);
+                    }
+                  }}
                 />
               );
             })

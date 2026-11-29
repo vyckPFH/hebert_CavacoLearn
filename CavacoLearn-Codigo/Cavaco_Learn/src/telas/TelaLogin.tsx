@@ -52,7 +52,7 @@ export default function TelaLogin({
   function entrarComoTeste() {
     setUsuarioLogadoLocal({
       id: 'usuario_teste',
-      id_usuario: 'usuario_teste',
+      // id_usuario: 'usuario_teste',
       nome: 'Nick',
       email: email.trim() || 'nick@cavacolearn.com',
       pontuacao: 3890,

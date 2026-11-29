@@ -1,31 +1,35 @@
 import { ScrollView, StyleSheet, Text, View, TouchableOpacity, Modal, ActivityIndicator } from 'react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { Star, Music, AlertTriangle, LogOut, Trash2 } from 'lucide-react-native';
 import { Cabecalho } from '../componentes';
 import { getUsuarioLogado, setUsuarioLogadoLocal, deslogar } from '../services/SessaoService';
 import { excluirContaUsuario } from '../services/UsuarioService';
 import { Usuario } from '../types';
 
-type TelaPerfilProps = {
-  aoVoltar: () => void;
-  aoDeslogar: () => void;
-};
+export default function TelaPerfil() {
+  const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
+  const [modalLogoutAberto, setModalLogoutAberto] = useState(false);
+  const [modalExcluirAberto, setModalExcluirAberto] = useState(false);
+  const [processando, setProcessando] = useState(false);
 
-export default function TelaPerfil({
-  aoVoltar,
-  aoDeslogar,
-}: TelaPerfilProps) {
-  const usuario = getUsuarioLogado() as Usuario | null;
+  useFocusEffect(
+    useCallback(() => {
+      const usuarioAtual = getUsuarioLogado();
+      if (!usuarioAtual) {
+        router.replace('/');
+        return;
+      }
+      setUsuario({ ...usuarioAtual });
+    }, [])
+  );
+
   const nomeExibicao = usuario?.nome || 'Nick';
   const emailExibicao = usuario?.email || 'seu@gmail.com';
   const pontuacao = usuario?.pontuacao || 0;
   const topicosConcluidos = usuario?.topicos_concluidos?.length || 0;
   const exerciciosConcluidos = usuario?.exercicios_concluidos?.length || 0;
   const musicasDesbloqueadas = usuario?.musicas_desbloqueadas?.length || 0;
-
-  const [modalLogoutAberto, setModalLogoutAberto] = useState(false);
-  const [modalExcluirAberto, setModalExcluirAberto] = useState(false);
-  const [processando, setProcessando] = useState(false);
 
   // Executa o logout diretamente, sem depender de window.confirm
   async function confirmarLogout() {
@@ -38,7 +42,7 @@ export default function TelaPerfil({
       setUsuarioLogadoLocal(null);
       setProcessando(false);
       setModalLogoutAberto(false);
-      aoDeslogar();
+      router.replace('/');
     }
   }
 
@@ -55,7 +59,7 @@ export default function TelaPerfil({
       setUsuarioLogadoLocal(null);
       setProcessando(false);
       setModalExcluirAberto(false);
-      aoDeslogar();
+      router.replace('/');
     }
   }
 
@@ -63,7 +67,7 @@ export default function TelaPerfil({
     <View style={estilos.tela}>
       <Cabecalho
         subtitulo={`Olá, ${nomeExibicao} !`}
-        aoVoltar={aoVoltar}
+        aoVoltar={() => router.back()}
       />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>
