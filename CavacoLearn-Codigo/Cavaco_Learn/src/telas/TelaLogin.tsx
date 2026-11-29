@@ -1,23 +1,25 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Cabecalho, Input, Button, CavaquinhoIcone } from '../componentes';
 import { auth } from '../services/firebase';
-import { carregarUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
+import { carregarUsuarioLogado, getUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
 
-type TelaLoginProps = {
-  aoNavegarParaCadastro: () => void;
-  aoSucessoLogin: () => void;
-};
-
-export default function TelaLogin({
-  aoNavegarParaCadastro,
-  aoSucessoLogin,
-}: TelaLoginProps) {
+export default function TelaLogin() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [mensagemErro, setMensagemErro] = useState('');
+
+  // Se já existe usuário logado (sessão restaurada pelo _layout), redireciona para /inicio
+  useFocusEffect(
+    useCallback(() => {
+      if (getUsuarioLogado()) {
+        router.replace('/inicio');
+      }
+    }, [])
+  );
 
   async function aoEntrar() {
     if (!email.trim() || !senha.trim()) {
@@ -30,7 +32,7 @@ export default function TelaLogin({
     try {
       const credencial = await signInWithEmailAndPassword(auth, email.trim(), senha);
       await carregarUsuarioLogado(credencial.user.uid);
-      aoSucessoLogin();
+      router.replace('/inicio');
     } catch (erro: any) {
       console.warn('Erro ao autenticar no Firebase:', erro);
       const codigo = erro?.code || '';
@@ -62,7 +64,7 @@ export default function TelaLogin({
       musicas_desbloqueadas: [],
       missoes_concluidas: [],
     });
-    aoSucessoLogin();
+    router.replace('/inicio');
   }
 
   return (
@@ -122,7 +124,7 @@ export default function TelaLogin({
 
         <TouchableOpacity
           style={estilos.linkContainer}
-          onPress={aoNavegarParaCadastro}
+          onPress={() => router.push('/cadastro')}
           activeOpacity={0.7}
         >
           <Text style={estilos.link}>Não tem conta? Cadastre-se</Text>
