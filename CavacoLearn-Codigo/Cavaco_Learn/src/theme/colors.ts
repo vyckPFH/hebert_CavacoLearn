@@ -2,7 +2,7 @@
 export const colors = {
   fundo: '#000000',
   cards: '#3D4933',
-  botoes: '#282E23',
+  botoes: '#4C583F',
   botoesHub: '#282E23',
   bordas: '#3D4933',
   titulo: '#A8C590',
@@ -20,7 +20,7 @@ export const colors = {
   // Compatibilidade com tokens anteriores
   background: {
     primary: '#000000',
-    panel: '#3D4933',
+    panel: '#282E23',
   },
   surface: {
     primary: '#3D4933',

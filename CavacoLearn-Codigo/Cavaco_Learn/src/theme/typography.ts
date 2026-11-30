@@ -1,8 +1,8 @@
 // Tipografia oficial definida em documentacao/interfaces/interfaceApp.md
 export const typography = {
   fontFamily: {
-    primary: 'Calistoga',
-    secondary: 'Calistoga',
+    primary: "'Calistoga', serif",
+    secondary: "'Calistoga', serif",
   },
   fontSize: {
     display: 24,

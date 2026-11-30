@@ -6,7 +6,7 @@ export default function CavaquinhoIcone({ tamanho = 96 }: { tamanho?: number }) 
   return (
     <View style={[estilos.container, { width: tamanho, height: tamanho, borderRadius: tamanho / 2 }]}>
       <Image
-        source={{ uri: '/assets/cavaquinho.png' }}
+        source={{ uri: '../../assets/cavaquinho.png' }}
         style={{ width: tamanhoImagem, height: tamanhoImagem }}
         resizeMode="contain"
       />
