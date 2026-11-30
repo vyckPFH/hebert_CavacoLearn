@@ -1,22 +1,32 @@
 import { Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { Calistoga_400Regular } from '@expo-google-fonts/calistoga';
+import { useFonts } from 'expo-font';
 import { observarSessao } from '../src/services/SessaoService';
+import { colors, typography } from '../src/theme';
 
 export default function Layout() {
   const [carregandoSessao, setCarregandoSessao] = useState(true);
+  const [fontesCarregadas, erroFonte] = useFonts({
+    Calistoga: Calistoga_400Regular,
+  });
 
   useEffect(() => {
     const cancelarObservador = observarSessao(() => setCarregandoSessao(false));
     return cancelarObservador;
   }, []);
 
+  if (erroFonte) {
+    throw erroFonte;
+  }
+
   // Enquanto o Firebase Auth ainda não respondeu se existe uma sessão
   // persistida, nenhuma tela é montada (mesmo padrão do projeto de exemplo).
-  if (carregandoSessao) {
+  if (carregandoSessao || !fontesCarregadas) {
     return (
       <View style={estilos.telaCarregando}>
-        <ActivityIndicator size="large" color="#A8C590" />
+        <ActivityIndicator size="large" color={colors.titulo} />
         <Text style={estilos.textoCarregando}>Carregando CavacoLearn...</Text>
       </View>
     );
@@ -39,15 +49,14 @@ export default function Layout() {
 const estilos = StyleSheet.create({
   telaCarregando: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     justifyContent: 'center',
     alignItems: 'center',
-    minHeight: '100vh' as any,
   },
   textoCarregando: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 20,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.heading,
     marginTop: 16,
   },
 });

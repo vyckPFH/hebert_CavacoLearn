@@ -6,6 +6,7 @@ import { Cabecalho } from '../componentes';
 import { getUsuarioLogado, setUsuarioLogadoLocal, deslogar } from '../services/SessaoService';
 import { excluirContaUsuario } from '../services/UsuarioService';
 import { Usuario } from '../types';
+import { colors, radius, typography } from '../theme';
 
 export default function TelaPerfil() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
@@ -91,9 +92,9 @@ export default function TelaPerfil() {
           {/* Seção 14 da documentação: SEU PROGRESSO */}
           <View style={estilos.blocoProgresso}>
             <View style={estilos.tituloProgressoWrapper}>
-              <Star size={16} color="#A8C590" fill="#A8C590" />
+              <Star size={16} color={colors.titulo} fill={colors.titulo} />
               <Text style={estilos.tituloProgresso}>SEU PROGRESSO</Text>
-              <Music size={16} color="#A8C590" />
+              <Music size={16} color={colors.titulo} />
             </View>
 
             <View style={estilos.gradeProgresso}>
@@ -125,7 +126,7 @@ export default function TelaPerfil() {
             style={estilos.botaoLogout}
             activeOpacity={0.8}
           >
-            <LogOut size={18} color="#C93032" style={{ marginRight: 8 }} />
+            <LogOut size={18} color={colors.logoutTexto} style={{ marginRight: 8 }} />
             <Text style={estilos.textoLogout}>Logout</Text>
           </TouchableOpacity>
 
@@ -135,7 +136,7 @@ export default function TelaPerfil() {
             style={estilos.botaoExcluirConta}
             activeOpacity={0.7}
           >
-            <Trash2 size={14} color="#7C926A" style={{ marginRight: 6 }} />
+            <Trash2 size={14} color={colors.logoutTexto} style={{ marginRight: 6 }} />
             <Text style={estilos.textoExcluirConta}>Excluir minha conta permanentemente</Text>
           </TouchableOpacity>
         </View>
@@ -150,12 +151,12 @@ export default function TelaPerfil() {
       >
         <View style={estilos.modalFundo}>
           <View style={estilos.modalCard}>
-            <LogOut size={28} color="#C93032" style={{ marginBottom: 10 }} />
+            <LogOut size={28} color={colors.logoutTexto} style={{ marginBottom: 10 }} />
             <Text style={estilos.modalTitulo}>Encerrar Sessão</Text>
             <Text style={estilos.modalTexto}>Deseja realmente sair da sua conta?</Text>
 
             {processando ? (
-              <ActivityIndicator size="small" color="#A8C590" style={{ marginTop: 14 }} />
+              <ActivityIndicator size="small" color={colors.titulo} style={{ marginTop: 14 }} />
             ) : (
               <View style={estilos.modalBotoes}>
                 <TouchableOpacity
@@ -188,14 +189,14 @@ export default function TelaPerfil() {
       >
         <View style={estilos.modalFundo}>
           <View style={estilos.modalCard}>
-            <AlertTriangle size={32} color="#C93032" style={{ marginBottom: 10 }} />
+            <AlertTriangle size={32} color={colors.logoutTexto} style={{ marginBottom: 10 }} />
             <Text style={estilos.modalTitulo}>Excluir Conta</Text>
             <Text style={estilos.modalTexto}>
               Atenção: Essa ação removerá permanentemente seu cadastro e todo o seu progresso do sistema (RN017).
             </Text>
 
             {processando ? (
-              <ActivityIndicator size="small" color="#C93032" style={{ marginTop: 14 }} />
+              <ActivityIndicator size="small" color={colors.logoutTexto} style={{ marginTop: 14 }} />
             ) : (
               <View style={estilos.modalBotoes}>
                 <TouchableOpacity
@@ -225,10 +226,11 @@ export default function TelaPerfil() {
 const estilos = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     width: '100%',
   },
   conteudo: {
+    flexGrow: 1,
     padding: 16,
     paddingTop: 16,
     paddingBottom: 24,
@@ -236,10 +238,10 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
   },
   painelPerfil: {
-    backgroundColor: '#3D4933',
-    borderRadius: 22,
+    backgroundColor: colors.cards,
+    borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     paddingVertical: 26,
     paddingHorizontal: 16,
     width: '100%',
@@ -251,16 +253,16 @@ const estilos = StyleSheet.create({
     marginBottom: 12,
   },
   rotulo: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 16,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodyLarge,
     marginBottom: 6,
   },
   capsulaCampo: {
-    backgroundColor: '#43483E',
+    backgroundColor: colors.campoInput,
     borderWidth: 1.5,
-    borderColor: '#596A4C',
-    borderRadius: 20,
+    borderColor: colors.bordaInput,
+    borderRadius: radius.md,
     paddingVertical: 10,
     paddingHorizontal: 18,
     width: '90%',
@@ -268,15 +270,15 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
   },
   textoCampo: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
   },
   blocoProgresso: {
-    backgroundColor: '#282E23',
+    backgroundColor: colors.cards,
     borderWidth: 1.5,
-    borderColor: '#4C583F',
-    borderRadius: 18,
+    borderColor: colors.bordas,
+    borderRadius: radius.lg,
     padding: 14,
     width: '100%',
     marginTop: 10,
@@ -290,9 +292,9 @@ const estilos = StyleSheet.create({
     marginBottom: 10,
   },
   tituloProgresso: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 15,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.body,
   },
   gradeProgresso: {
     gap: 8,
@@ -303,28 +305,28 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(76, 88, 63, 0.3)',
+    borderBottomColor: colors.bordas,
   },
   rotuloItemProgresso: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 12,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
   },
   valorItemProgresso: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
   },
   destaquePontosProgresso: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
   },
   botaoLogout: {
-    backgroundColor: '#531112',
+    backgroundColor: colors.logout,
     borderWidth: 2,
-    borderColor: '#811F20',
-    borderRadius: 22,
+    borderColor: colors.logoutBordas,
+    borderRadius: radius.xl,
     paddingVertical: 12,
     paddingHorizontal: 24,
     width: '80%',
@@ -334,9 +336,9 @@ const estilos = StyleSheet.create({
     marginTop: 14,
   },
   textoLogout: {
-    color: '#C93032',
-    fontFamily: 'Calistoga',
-    fontSize: 16,
+    color: colors.logoutTexto,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodyLarge,
   },
   botaoExcluirConta: {
     flexDirection: 'row',
@@ -347,40 +349,40 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 12,
   },
   textoExcluirConta: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 12,
+    color: colors.logoutTexto,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
     textDecorationLine: 'underline',
   },
   /* Modal in-app */
   modalFundo: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.75)',
+    backgroundColor: colors.sobreposicao,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
   modalCard: {
-    backgroundColor: '#282E23',
+    backgroundColor: colors.cards,
     borderWidth: 2,
-    borderColor: '#3D4933',
-    borderRadius: 20,
+    borderColor: colors.cards,
+    borderRadius: radius.xl,
     padding: 24,
     width: '100%',
     maxWidth: 320,
     alignItems: 'center',
   },
   modalTitulo: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 18,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.subheading,
     marginBottom: 8,
     textAlign: 'center',
   },
   modalTexto: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
     textAlign: 'center',
     lineHeight: 20,
     marginBottom: 16,
@@ -393,30 +395,30 @@ const estilos = StyleSheet.create({
   },
   modalBotaoCancelar: {
     flex: 1,
-    backgroundColor: '#3D4933',
-    borderRadius: 16,
+    backgroundColor: colors.botoes,
+    borderRadius: radius.md,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalTextoCancelar: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
   },
   modalBotaoConfirmar: {
     flex: 1,
-    backgroundColor: '#531112',
+    backgroundColor: colors.logout,
     borderWidth: 1,
-    borderColor: '#811F20',
-    borderRadius: 16,
+    borderColor: colors.logoutBordas,
+    borderRadius: radius.md,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   modalTextoConfirmar: {
-    color: '#C93032',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.logoutTexto,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
   },
 });

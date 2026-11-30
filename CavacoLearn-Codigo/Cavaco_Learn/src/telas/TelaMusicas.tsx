@@ -5,6 +5,7 @@ import { Cabecalho, MusicCard } from '../componentes';
 import { listarMusicas } from '../services/musicas';
 import { getUsuarioLogado } from '../services/SessaoService';
 import { Musica, Usuario } from '../types';
+import { colors, radius, typography } from '../theme';
 
 export default function TelaMusicas() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
@@ -83,28 +84,29 @@ export default function TelaMusicas() {
 const estilos = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     width: '100%',
   },
   conteudo: {
+    flexGrow: 1,
     padding: 16,
     paddingTop: 20,
     paddingBottom: 30,
     width: '100%',
   },
   painelMusicas: {
-    backgroundColor: '#3D4933',
-    borderRadius: 22,
+    backgroundColor: colors.cards,
+    borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     padding: 20,
     width: '100%',
     minHeight: 340,
   },
   textoVazio: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
     fontStyle: 'italic',
     paddingVertical: 12,
     textAlign: 'center',

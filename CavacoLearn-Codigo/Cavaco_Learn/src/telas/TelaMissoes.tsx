@@ -6,6 +6,7 @@ import { getUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoServi
 import { atualizarUsuario } from '../services/UsuarioService';
 import { Missao, Usuario } from '../types';
 import { mostrarAlerta } from '../utils/alerta';
+import { colors, radius, typography } from '../theme';
 
 export default function TelaMissoes() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
@@ -121,28 +122,29 @@ export default function TelaMissoes() {
 const estilos = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     width: '100%',
   },
   conteudo: {
+    flexGrow: 1,
     padding: 16,
     paddingTop: 20,
     paddingBottom: 30,
     width: '100%',
   },
   painelMissoes: {
-    backgroundColor: '#3D4933',
-    borderRadius: 22,
+    backgroundColor: colors.cards,
+    borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     padding: 20,
     width: '100%',
     minHeight: 340,
   },
   tituloSecao: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 18,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.subheading,
     marginBottom: 14,
   },
 });

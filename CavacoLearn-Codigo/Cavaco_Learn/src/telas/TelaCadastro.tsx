@@ -6,6 +6,7 @@ import { Cabecalho, Input, Button } from '../componentes';
 import { auth } from '../services/firebase';
 import { cadastrarUsuario, verificarEmailJaCadastrado } from '../services/UsuarioService';
 import { carregarUsuarioLogado } from '../services/SessaoService';
+import { colors, radius, typography } from '../theme';
 
 export default function TelaCadastro() {
   const [nome, setNome] = useState('');
@@ -135,7 +136,7 @@ export default function TelaCadastro() {
 const estilos = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     padding: 16,
     paddingBottom: 40,
     width: '100%',
@@ -144,24 +145,24 @@ const estilos = StyleSheet.create({
   formulario: {
     padding: 24,
     width: '100%',
-    backgroundColor: '#3D4933',
-    borderRadius: 22,
+    backgroundColor: colors.cards,
+    borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     marginTop: 16,
   },
   caixaErro: {
-    backgroundColor: 'rgba(83, 17, 18, 0.6)',
-    borderColor: '#811F20',
+    backgroundColor: colors.logoutFundo,
+    borderColor: colors.logoutBordas,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     padding: 10,
     marginBottom: 14,
   },
   textoErro: {
-    color: '#FF8A8A',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.logoutTexto,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
     textAlign: 'center',
   },
   linkContainer: {
@@ -170,8 +171,8 @@ const estilos = StyleSheet.create({
     paddingVertical: 6,
   },
   link: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
   },
 });

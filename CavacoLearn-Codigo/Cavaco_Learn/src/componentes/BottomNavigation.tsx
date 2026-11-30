@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
-import { colors } from '../theme';
+import { colors, radius, typography } from '../theme';
 
 export type AbaNavegacao = 'inicio' | 'aulas' | 'missoes' | 'musicas';
 
@@ -45,9 +45,9 @@ const estilos = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
     borderTopWidth: 2,
-    borderTopColor: '#3D4933',
+    borderTopColor: colors.cards,
     borderTopLeftRadius: 16,
     borderTopRightRadius: 16,
     paddingVertical: 10,
@@ -57,7 +57,7 @@ const estilos = StyleSheet.create({
   botaoAba: {
     flex: 1,
     paddingVertical: 6,
-    borderRadius: 14,
+    borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: 'transparent',
     alignItems: 'center',
@@ -65,16 +65,16 @@ const estilos = StyleSheet.create({
     marginHorizontal: 2,
   },
   botaoAbaAtivo: {
-    backgroundColor: '#3D4933',
-    borderColor: '#A8C590',
+    backgroundColor: colors.cards,
+    borderColor: colors.titulo,
   },
   textoAba: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
   },
   textoAbaAtivo: {
-    color: '#A8C590',
-    fontSize: 13,
+    color: colors.titulo,
+    fontSize: typography.fontSize.caption,
   },
 });

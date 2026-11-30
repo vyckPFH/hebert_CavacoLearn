@@ -9,6 +9,7 @@ import { buscarExercicio } from '../services/exercicios';
 import { buscarMusica } from '../services/musicas';
 import { Topico, Exercicio, Musica, Usuario } from '../types';
 import { mostrarAlerta } from '../utils/alerta';
+import { colors, radius, typography } from '../theme';
 
 type ItemExibicao = {
   id: string;
@@ -177,7 +178,7 @@ export default function TelaConteudo() {
       <ScrollView contentContainerStyle={estilos.conteudo}>
         {carregando ? (
           <View style={estilos.cartaoConteudo}>
-            <ActivityIndicator size="small" color="#A8C590" />
+            <ActivityIndicator size="small" color={colors.titulo} />
             <Text style={estilos.textoCarregando}>Carregando conteúdo...</Text>
           </View>
         ) : !item ? (
@@ -227,10 +228,11 @@ export default function TelaConteudo() {
 const estilos = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     width: '100%',
   },
   conteudo: {
+    flexGrow: 1,
     padding: 16,
     paddingTop: 20,
     paddingBottom: 40,
@@ -238,34 +240,34 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
   },
   bannerExercicio: {
-    backgroundColor: '#3D4933',
+    backgroundColor: colors.cards,
     borderWidth: 2,
-    borderColor: '#3D4933',
-    borderRadius: 22,
+    borderColor: colors.cards,
+    borderRadius: radius.lg,
     padding: 16,
     marginBottom: 16,
     width: '100%',
     alignItems: 'center',
   },
   textoRecompensa: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 15,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.body,
     textAlign: 'center',
   },
   cartaoConteudo: {
-    backgroundColor: '#3D4933',
+    backgroundColor: colors.cards,
     borderWidth: 2,
-    borderColor: '#3D4933',
-    borderRadius: 22,
+    borderColor: colors.cards,
+    borderRadius: radius.lg,
     padding: 20,
     marginBottom: 20,
     width: '100%',
   },
   textoCarregando: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
     textAlign: 'center',
     marginTop: 10,
   },
@@ -279,9 +281,9 @@ const estilos = StyleSheet.create({
     width: '100%',
   },
   textoConcluido: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 16,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodyLarge,
     marginBottom: 6,
     textAlign: 'center',
   },

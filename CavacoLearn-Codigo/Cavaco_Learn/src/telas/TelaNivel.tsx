@@ -7,6 +7,7 @@ import { listarTopicosPorNivel } from '../services/topicos';
 import { listarExerciciosPorNivel } from '../services/exercicios';
 import { getUsuarioLogado } from '../services/SessaoService';
 import { Nivel, Topico, Exercicio, Usuario } from '../types';
+import { colors, radius, typography } from '../theme';
 
 export default function TelaNivel() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -133,47 +134,48 @@ export default function TelaNivel() {
 const estilos = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     width: '100%',
   },
   conteudo: {
+    flexGrow: 1,
     padding: 16,
     paddingTop: 20,
     paddingBottom: 30,
     width: '100%',
   },
   painelAulas: {
-    backgroundColor: '#3D4933',
-    borderRadius: 22,
+    backgroundColor: colors.cards,
+    borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     padding: 20,
     width: '100%',
     minHeight: 340,
   },
   tituloNivel: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 18,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.subheading,
     marginBottom: 12,
   },
   textoVazio: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
     fontStyle: 'italic',
     paddingVertical: 12,
   },
   secaoExercicios: {
     marginTop: 16,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(76, 88, 63, 0.4)',
+    borderTopColor: colors.bordas,
     paddingTop: 12,
   },
   subtituloExercicios: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 16,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodyLarge,
     marginBottom: 8,
   },
 });

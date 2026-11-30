@@ -3,7 +3,7 @@ classDiagram
     direction TB
 
     class Niveis {
-        +String id (PK)
+        +String id (PK) 
         +String titulo
         +String descricao
         +Number ordem
@@ -16,7 +16,7 @@ classDiagram
         +String nivelId (FK)
         +String titulo
         +Number ordem
-        +List~BlocoConteudo~ blocos
+        +Array blocos <!-- um ARRY de MAP's -->
     }
 
     class Exercicios {
@@ -26,7 +26,7 @@ classDiagram
         +String titulo
         +Number ordem
         +Number pontosRecompensa
-        +List~BlocoConteudo~ blocos
+        +Array blocos <!-- um ARRY de MAP's -->
     }
 
     class Musicas {
@@ -36,7 +36,7 @@ classDiagram
         +String tom
         +String dificuldade
         +Number pontuacaoDesbloqueio
-        +List~BlocoConteudo~ blocos
+        +Array blocos <!-- um ARRY de MAP's -->
     }
 
     class BlocoConteudo {
