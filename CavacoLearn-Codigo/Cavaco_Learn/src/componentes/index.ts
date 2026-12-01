@@ -1,7 +1,7 @@
 export { default as Cabecalho } from './Cabecalho';
 export { default as Button } from './Button';
 export { default as Input } from './Input';
-export { default as LevelCard } from './LevelCard';
+export { default as NivelCard } from './NivelCard';
 export { default as TopicCard } from './TopicCard';
 export { default as ExerciseCard } from './ExerciseCard';
 export { default as MusicCard } from './MusicCard';

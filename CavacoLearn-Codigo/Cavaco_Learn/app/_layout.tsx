@@ -37,6 +37,7 @@ export default function Layout() {
       <Stack.Screen name="index" options={{ title: 'Login' }} />
       <Stack.Screen name="cadastro" options={{ title: 'Cadastro' }} />
       <Stack.Screen name="inicio" options={{ title: 'Início' }} />
+      <Stack.Screen name="niveis" options={{ title: 'Níveis' }} />
       <Stack.Screen name="nivel/[id]" options={{ title: 'Aulas' }} />
       <Stack.Screen name="conteudo/[tipo]/[id]" options={{ title: 'Conteúdo' }} />
       <Stack.Screen name="missoes" options={{ title: 'Missões' }} />

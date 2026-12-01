@@ -3,7 +3,6 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Cabecalho, CavaquinhoIcone } from '../componentes';
 import { getUsuarioLogado } from '../services/SessaoService';
-import { listarNiveis } from '../services/niveis';
 import { Usuario } from '../types';
 import { colors, radius, typography } from '../theme';
 
@@ -21,21 +20,8 @@ export default function TelaInicio() {
     }, [])
   );
 
-  async function abrirNiveis() {
-    try {
-      const niveis = await listarNiveis();
-      if (niveis.length > 0 && niveis[0].id) {
-        router.push('/nivel/' + niveis[0].id);
-        return;
-      }
-    } catch {
-      // Fallback para o nível inicial caso não haja conexão
-    }
-    router.push('/nivel/nivel_1');
-  }
-
-  const nomeExibicao = usuario?.nome || 'Nick';
-  const pontuacao = usuario?.pontuacao || 0;
+  const nomeExibicao = usuario?.nome ?? '';
+  const pontuacao = usuario?.pontuacao ?? 0;
 
   return (
     <View style={estilos.tela}>
@@ -54,7 +40,7 @@ export default function TelaInicio() {
           <View style={estilos.gradeBotoes}>
             <TouchableOpacity
               style={estilos.botaoHub}
-              onPress={abrirNiveis}
+              onPress={() => router.push('/niveis')}
               activeOpacity={0.7}
             >
               <Text style={estilos.textoBotao}>Níveis</Text>

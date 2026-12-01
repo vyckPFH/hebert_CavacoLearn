@@ -129,6 +129,7 @@ Cavaco_Learn/
 │   ├── services/
 │   │   ├── exercicios.ts
 │   │   ├── firebase.ts
+│   │   ├── missoes.ts
 │   │   ├── musicas.ts
 │   │   ├── niveis.ts
 │   │   ├── topicos.ts
@@ -336,9 +337,9 @@ De maneira geral, o fluxo de dados acontece da seguinte forma:
 4. O Firebase executa a leitura ou escrita dos dados.
 5. O resultado da operação é retornado ao aplicativo.
 
-### 9.1. Operações relacionadas aos níveis, tópicos e exercícios
+### 9.1. Operações relacionadas aos conteúdos e missões
 
-Os arquivos `niveis.ts`, `topicos.ts` e `exercicios.ts` concentram operações relacionadas à obtenção e ao gerenciamento dos dados desses elementos.
+Os arquivos `niveis.ts`, `topicos.ts`, `exercicios.ts`, `musicas.ts` e `missoes.ts` concentram operações relacionadas à obtenção e ao gerenciamento dos dados desses elementos.
 
 ### 9.2. Operações relacionadas aos usuários
 

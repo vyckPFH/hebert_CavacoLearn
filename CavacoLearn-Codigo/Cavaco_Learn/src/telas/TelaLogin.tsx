@@ -4,7 +4,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Cabecalho, Input, Button, CavaquinhoIcone } from '../componentes';
 import { auth } from '../services/firebase';
-import { carregarUsuarioLogado, getUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
+import { carregarUsuarioLogado, getUsuarioLogado } from '../services/SessaoService';
 import { colors, radius, typography } from '../theme';
 
 export default function TelaLogin() {
@@ -45,29 +45,12 @@ export default function TelaLogin() {
       } else if (codigo === 'auth/operation-not-allowed') {
         setMensagemErro('O provedor E-mail/Senha não está ativado no Firebase Console.');
       } else {
-        setMensagemErro('Não foi possível entrar. Verifique os dados ou entre como teste abaixo.');
+        setMensagemErro('Não foi possível entrar. Verifique os dados ou tente novamente.');
       }
     } finally {
       setCarregando(false);
     }
   }
-
-  // function entrarComoTeste() {
-  //   setUsuarioLogadoLocal({
-  //     id: 'usuario_teste',
-  //     // id_usuario: 'usuario_teste',
-  //     nome: 'Nick',
-  //     email: email.trim() || 'nick@cavacolearn.com',
-  //     tipo: 'aluno',
-  //     pontuacao: 3890,
-  //     nivel_atual: 1,
-  //     topicos_concluidos: [],
-  //     exercicios_concluidos: [],
-  //     musicas_desbloqueadas: [],
-  //     missoes_concluidas: [],
-  //   });
-  //   router.replace('/inicio');
-  // }
 
   return (
     <ScrollView contentContainerStyle={estilos.container}>
@@ -114,15 +97,6 @@ export default function TelaLogin() {
           aoClicar={aoEntrar}
           desabilitado={carregando}
         />
-
-        {/* Opção para teste caso o banco/auth ainda não tenha o usuário cadastrado
-        <TouchableOpacity
-          style={estilos.botaoTeste}
-          onPress={entrarComoTeste}
-          activeOpacity={0.7}
-        >
-          <Text style={estilos.textoBotaoTeste}>Entrar como Aluno (Teste)</Text>
-        </TouchableOpacity> */}
 
         <TouchableOpacity
           style={estilos.linkContainer}
@@ -179,21 +153,6 @@ const estilos = StyleSheet.create({
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.caption,
     textAlign: 'center',
-  },
-  botaoTeste: {
-    marginTop: 12,
-    backgroundColor: colors.botoes,
-    borderWidth: 1.5,
-    borderColor: colors.cards,
-    borderRadius: radius.xl,
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  textoBotaoTeste: {
-    color: colors.textoDestaque,
-    fontFamily: typography.fontFamily.primary,
-    fontSize: typography.fontSize.bodySmall,
   },
   linkContainer: {
     alignItems: 'center',

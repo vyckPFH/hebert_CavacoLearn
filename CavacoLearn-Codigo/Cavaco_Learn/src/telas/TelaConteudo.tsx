@@ -73,7 +73,7 @@ export default function TelaConteudo() {
               // RN015: Controle de Acesso às Músicas
               const pontos = usuarioSeguro.pontuacao || 0;
               const desbloqueada =
-                pontos >= (musica.pontuacaoDesbloqueio || 0) ||
+                pontos >= musica.pontuacaoDesbloqueio ||
                 Boolean(musica.id && usuarioSeguro.musicas_desbloqueadas?.includes(musica.id));
               if (!desbloqueada) {
                 mostrarAlerta('Música bloqueada', 'Acumule mais pontos nas missões para desbloquear esta música.');
@@ -188,10 +188,11 @@ export default function TelaConteudo() {
           </View>
         ) : (
           <>
-            {tipoNormalizado === 'exercicio' ? (
+            {tipoNormalizado === 'exercicio' &&
+            typeof item.pontosRecompensa === 'number' ? (
               <View style={estilos.bannerExercicio}>
                 <Text style={estilos.textoRecompensa}>
-                  ⭐ RECOMPENSA: +{item.pontosRecompensa || 10} PONTOS (via Missões)
+                  ⭐ RECOMPENSA: +{item.pontosRecompensa} PONTOS (via Missões)
                 </Text>
               </View>
             ) : null}

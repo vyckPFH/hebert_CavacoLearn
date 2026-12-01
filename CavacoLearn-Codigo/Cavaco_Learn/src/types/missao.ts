@@ -7,5 +7,6 @@ export type Missao = {
   descricao: string;
   pontosRecompensa: number;
   tipo: TipoMissao;
+  meta: number;
   alvoId?: string;
 }

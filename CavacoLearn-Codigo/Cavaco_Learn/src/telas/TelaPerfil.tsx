@@ -25,8 +25,8 @@ export default function TelaPerfil() {
     }, [])
   );
 
-  const nomeExibicao = usuario?.nome || 'Nick';
-  const emailExibicao = usuario?.email || 'seu@gmail.com';
+  const nomeExibicao = usuario?.nome ?? '';
+  const emailExibicao = usuario?.email ?? '';
   const pontuacao = usuario?.pontuacao || 0;
   const topicosConcluidos = usuario?.topicos_concluidos?.length || 0;
   const exerciciosConcluidos = usuario?.exercicios_concluidos?.length || 0;

@@ -1,26 +1,24 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Cabecalho, TopicCard, ExerciseCard } from '../componentes';
+import { Button, Cabecalho, ExerciseCard, TopicCard } from '../componentes';
 import { buscarNivel } from '../services/niveis';
 import { listarTopicosPorNivel } from '../services/topicos';
 import { listarExerciciosPorNivel } from '../services/exercicios';
 import { getUsuarioLogado } from '../services/SessaoService';
-import { Nivel, Topico, Exercicio, Usuario } from '../types';
+import { Exercicio, Nivel, Topico, Usuario } from '../types';
 import { colors, radius, typography } from '../theme';
 
 export default function TelaNivel() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const nivelId = typeof id === 'string' ? id : '';
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
-  const [nivel, setNivel] = useState<Nivel>({
-    id: id || 'nivel_1',
-    titulo: 'Nível 1 - Introdução',
-    ordem: 1,
-    descricao: 'Primeiros passos no cavaquinho',
-  });
+  const [nivel, setNivel] = useState<Nivel | null>(null);
   const [topicos, setTopicos] = useState<Topico[]>([]);
   const [exercicios, setExercicios] = useState<Exercicio[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [mensagemErro, setMensagemErro] = useState<string | null>(null);
+  const [recarregar, setRecarregar] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -31,92 +29,126 @@ export default function TelaNivel() {
       }
       setUsuario({ ...usuarioAtual });
 
-      const nivelId = id || 'nivel_1';
       let ativo = true;
+      setCarregando(true);
+      setMensagemErro(null);
+      setNivel(null);
+      setTopicos([]);
+      setExercicios([]);
+
+      if (!nivelId) {
+        setMensagemErro('Identificador do nível inválido.');
+        setCarregando(false);
+        return () => {
+          ativo = false;
+        };
+      }
 
       async function carregar() {
-        setCarregando(true);
         try {
-          const [nivelEncontrado, listaTopicos, listaExercicios] = await Promise.all([
-            buscarNivel(nivelId),
+          const nivelEncontrado = await buscarNivel(nivelId);
+          if (!ativo) return;
+          if (!nivelEncontrado) {
+            setMensagemErro('Nível não encontrado. Volte à lista e escolha outro nível.');
+            return;
+          }
+
+          const [listaTopicos, listaExercicios] = await Promise.all([
             listarTopicosPorNivel(nivelId),
             listarExerciciosPorNivel(nivelId),
           ]);
           if (!ativo) return;
 
-          if (nivelEncontrado) {
-            setNivel(nivelEncontrado);
-          }
+          setNivel(nivelEncontrado);
           setTopicos(listaTopicos);
           setExercicios(listaExercicios);
         } catch (erro) {
-          console.error('Erro ao carregar conteúdos:', erro);
+          console.error('Erro ao carregar conteúdos do nível:', erro);
+          if (ativo) {
+            setMensagemErro('Não foi possível carregar este nível. Tente novamente.');
+          }
         } finally {
           if (ativo) setCarregando(false);
         }
       }
 
-      carregar();
+      void carregar();
       return () => {
         ativo = false;
       };
-    }, [id])
+    }, [nivelId, recarregar])
   );
-
-  const nomeExibicao = usuario?.nome || 'Nick';
 
   return (
     <View style={estilos.tela}>
       <Cabecalho
-        subtitulo={`Olá, ${nomeExibicao} !`}
+        subtitulo={`Olá, ${usuario?.nome ?? ''} !`}
         aoVoltar={() => router.back()}
       />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>
-        {/* Painel de Aulas conforme imagem (Cards #3D4933) */}
         <View style={estilos.painelAulas}>
-          <Text style={estilos.tituloNivel}>
-            Nível {nivel.ordem}
-          </Text>
-
           {carregando ? (
-            <Text style={estilos.textoVazio}>Carregando tópicos...</Text>
-          ) : (
+            <View style={estilos.estado}>
+              <ActivityIndicator size="large" color={colors.titulo} />
+              <Text style={estilos.textoVazio}>Carregando conteúdos...</Text>
+            </View>
+          ) : mensagemErro ? (
+            <View style={estilos.estado}>
+              <Text style={estilos.textoVazio}>{mensagemErro}</Text>
+              {nivelId ? (
+                <Button
+                  texto="TENTAR NOVAMENTE"
+                  tipo="secundario"
+                  aoClicar={() => setRecarregar((valor) => valor + 1)}
+                />
+              ) : null}
+              <Button
+                texto="VOLTAR AOS NÍVEIS"
+                tipo="secundario"
+                aoClicar={() => router.replace('/niveis')}
+              />
+            </View>
+          ) : nivel ? (
             <>
-              {topicos.length === 0 ? (
-                <Text style={estilos.textoVazio}>Nenhum tópico cadastrado.</Text>
-              ) : (
-                topicos.map((topico) => {
-                  const feito = Boolean(topico.id && usuario?.topicos_concluidos?.includes(topico.id));
-                  return (
-                    <TopicCard
-                      key={topico.id}
-                      topico={topico}
-                      concluido={feito}
-                      aoAcessar={() => {
-                        if (topico.id) {
-                          router.push('/conteudo/topico/' + topico.id);
-                        }
-                      }}
-                    />
-                  );
-                })
-              )}
+              <Text style={estilos.tituloNivel}>Nível {nivel.ordem}</Text>
+
+              {topicos.length === 0 && exercicios.length === 0 ? (
+                <Text style={estilos.textoVazio}>
+                  Nenhum tópico ou exercício cadastrado neste nível.
+                </Text>
+              ) : null}
+
+              {topicos.map((topico) => {
+                const feito = Boolean(
+                  topico.id && usuario?.topicos_concluidos?.includes(topico.id)
+                );
+                return (
+                  <TopicCard
+                    key={topico.id}
+                    topico={topico}
+                    concluido={feito}
+                    aoAcessar={() => {
+                      if (topico.id) router.push('/conteudo/topico/' + topico.id);
+                    }}
+                  />
+                );
+              })}
 
               {exercicios.length > 0 ? (
                 <View style={estilos.secaoExercicios}>
                   <Text style={estilos.subtituloExercicios}>Exercícios</Text>
                   {exercicios.map((exercicio) => {
-                    const feito = Boolean(exercicio.id && usuario?.exercicios_concluidos?.includes(exercicio.id));
+                    const feito = Boolean(
+                      exercicio.id && usuario?.exercicios_concluidos?.includes(exercicio.id)
+                    );
                     return (
                       <ExerciseCard
                         key={exercicio.id}
                         exercicio={exercicio}
                         concluido={feito}
                         aoAcessar={() => {
-                          if (exercicio.id) {
-                            router.push('/conteudo/exercicio/' + exercicio.id);
-                          }
+                          if (exercicio.id) router.push('/conteudo/exercicio/' + exercicio.id);
                         }}
                       />
                     );
@@ -124,7 +156,7 @@ export default function TelaNivel() {
                 </View>
               ) : null}
             </>
-          )}
+          ) : null}
         </View>
       </ScrollView>
     </View>
@@ -147,11 +179,14 @@ const estilos = StyleSheet.create({
   painelAulas: {
     backgroundColor: colors.cards,
     borderRadius: radius.lg,
-    borderWidth: 2,
-    borderColor: colors.cards,
-    padding: 20,
+    borderWidth: 1,
+    borderColor: colors.bordas,
+    padding: 16,
     width: '100%',
-    minHeight: 340,
+  },
+  estado: {
+    alignItems: 'center',
+    paddingVertical: 16,
   },
   tituloNivel: {
     color: colors.titulo,
@@ -163,11 +198,11 @@ const estilos = StyleSheet.create({
     color: colors.subTitulo,
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.bodySmall,
-    fontStyle: 'italic',
+    textAlign: 'center',
     paddingVertical: 12,
   },
   secaoExercicios: {
-    marginTop: 16,
+    marginTop: 12,
     borderTopWidth: 1,
     borderTopColor: colors.bordas,
     paddingTop: 12,
@@ -176,6 +211,6 @@ const estilos = StyleSheet.create({
     color: colors.textoDestaque,
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.bodyLarge,
-    marginBottom: 8,
+    marginBottom: 10,
   },
 });

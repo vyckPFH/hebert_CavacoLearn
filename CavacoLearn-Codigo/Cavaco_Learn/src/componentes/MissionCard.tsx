@@ -5,8 +5,6 @@ import { colors, radius, typography } from '../theme';
 
 type MissionCardProps = {
   missao: Missao;
-  progressoAtual: number;
-  totalNecessario: number;
   concluida: boolean;
   resgatada: boolean;
   aoResgatar: () => void;
@@ -15,8 +13,6 @@ type MissionCardProps = {
 
 export default function MissionCard({
   missao,
-  progressoAtual,
-  totalNecessario,
   concluida,
   resgatada,
   aoResgatar,
@@ -26,13 +22,18 @@ export default function MissionCard({
     <View style={estilos.linha}>
       <View style={estilos.info}>
         <View style={estilos.cabecalhoItem}>
-          {resgatada ? (
-            <Check size={16} color={colors.tagConcluido} />
-          ) : (
-            <Star size={16} color={colors.titulo} />
-          )}
           <Text style={[estilos.titulo, resgatada ? estilos.tituloTachado : null]}>
             {missao.titulo}
+          </Text>
+        </View>
+        <View style={estilos.statusBadge}>
+          {resgatada ? (
+            <Check size={14} color={colors.tagConcluido} />
+          ) : (
+            <Star size={14} color={colors.titulo} fill={colors.titulo} />
+          )}
+          <Text style={[estilos.textoStatus, resgatada ? estilos.textoStatusConcluido : null]}>
+            {resgatada ? 'CONCLUÍDO' : 'DISPONÍVEL'}
           </Text>
         </View>
         <Text style={[estilos.descricao, resgatada ? estilos.descricaoTachada : null]}>
@@ -48,18 +49,16 @@ export default function MissionCard({
           activeOpacity={0.7}
         >
           <Text style={estilos.textoBotaoResgatar}>
-            {carregandoResgate ? '...' : `+${missao.pontosRecompensa}p`}
+            {carregandoResgate
+              ? '...'
+              : `COLETAR +${missao.pontosRecompensa}p`}
           </Text>
         </TouchableOpacity>
-      ) : resgatada ? (
-        <View style={estilos.capsulaConcluido}>
-          <Text style={estilos.textoConcluido}>Concluído</Text>
-        </View>
-      ) : (
+      ) : !resgatada ? (
         <View style={estilos.capsulaPontos}>
           <Text style={estilos.textoPontos}>+{missao.pontosRecompensa}p</Text>
         </View>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -83,6 +82,25 @@ const estilos = StyleSheet.create({
     gap: 6,
     marginBottom: 2,
   },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: 4,
+    backgroundColor: colors.botoes,
+    borderRadius: radius.pill,
+    paddingVertical: 3,
+    paddingHorizontal: 8,
+    marginBottom: 4,
+  },
+  textoStatus: {
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
+  },
+  textoStatusConcluido: {
+    color: colors.tagConcluido,
+  },
   titulo: {
     color: colors.titulo,
     fontFamily: typography.fontFamily.primary,
@@ -104,9 +122,9 @@ const estilos = StyleSheet.create({
   },
   botaoResgatar: {
     backgroundColor: colors.botoes,
-    borderWidth: 1.5,
-    borderColor: colors.cards,
-    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.bordas,
+    borderRadius: radius.xl,
     paddingVertical: 6,
     paddingHorizontal: 12,
     alignItems: 'center',
@@ -119,25 +137,16 @@ const estilos = StyleSheet.create({
   },
   capsulaPontos: {
     backgroundColor: colors.botoes,
-    borderWidth: 1.5,
-    borderColor: colors.cards,
-    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: colors.bordas,
+    borderRadius: radius.pill,
     paddingVertical: 6,
     paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
   textoPontos: {
-    color: colors.subTitulo,
-    fontFamily: typography.fontFamily.primary,
-    fontSize: typography.fontSize.small,
-  },
-  capsulaConcluido: {
-    paddingVertical: 4,
-    paddingHorizontal: 8,
-  },
-  textoConcluido: {
-    color: colors.tagConcluido,
+    color: colors.textoDestaque,
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.small,
   },
