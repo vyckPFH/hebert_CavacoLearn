@@ -27,6 +27,7 @@ export async function cadastrarUsuario(
     // id_usuario: id,
     nome: dados.nome.trim(),
     email: emailNormalizado,
+    tipo: 'aluno',
     pontuacao: 0,
     nivel_atual: 1,
     topicos_concluidos: [],
@@ -45,7 +46,10 @@ export async function buscarUsuarioPorId(id: string): Promise<Usuario | undefine
   return { id: snapshot.id, ...snapshot.data() } as Usuario;
 }
 
-export async function atualizarUsuario(id: string, dados: Partial<Usuario>): Promise<void> {
+export async function atualizarUsuario(
+  id: string,
+  dados: Partial<Omit<Usuario, 'id' | 'tipo'>>
+): Promise<void> {
   const ref = doc(db, COLECAO, id);
   await updateDoc(ref, dados);
 }
@@ -85,6 +89,7 @@ export async function obterOuCriarPerfil(
   const novoPerfil: Omit<UsuarioPerfil, "id"> = {
     nome: nomePadrao,
     email: emailPadrao,
+    tipo: 'aluno',
     pontuacao: 0,
     nivel_atual: 1,
     topicos_concluidos: [],

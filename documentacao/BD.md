@@ -41,7 +41,7 @@ classDiagram
 
     class BlocoConteudo {
         +Number ordem
-        +String tipo
+        +String tipo (aluno | adm)
         +Map configuracao
     }
 

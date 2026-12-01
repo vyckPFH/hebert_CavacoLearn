@@ -52,21 +52,22 @@ export default function TelaLogin() {
     }
   }
 
-  function entrarComoTeste() {
-    setUsuarioLogadoLocal({
-      id: 'usuario_teste',
-      // id_usuario: 'usuario_teste',
-      nome: 'Nick',
-      email: email.trim() || 'nick@cavacolearn.com',
-      pontuacao: 3890,
-      nivel_atual: 1,
-      topicos_concluidos: [],
-      exercicios_concluidos: [],
-      musicas_desbloqueadas: [],
-      missoes_concluidas: [],
-    });
-    router.replace('/inicio');
-  }
+  // function entrarComoTeste() {
+  //   setUsuarioLogadoLocal({
+  //     id: 'usuario_teste',
+  //     // id_usuario: 'usuario_teste',
+  //     nome: 'Nick',
+  //     email: email.trim() || 'nick@cavacolearn.com',
+  //     tipo: 'aluno',
+  //     pontuacao: 3890,
+  //     nivel_atual: 1,
+  //     topicos_concluidos: [],
+  //     exercicios_concluidos: [],
+  //     musicas_desbloqueadas: [],
+  //     missoes_concluidas: [],
+  //   });
+  //   router.replace('/inicio');
+  // }
 
   return (
     <ScrollView contentContainerStyle={estilos.container}>
@@ -114,14 +115,14 @@ export default function TelaLogin() {
           desabilitado={carregando}
         />
 
-        {/* Opção para teste caso o banco/auth ainda não tenha o usuário cadastrado */}
+        {/* Opção para teste caso o banco/auth ainda não tenha o usuário cadastrado
         <TouchableOpacity
           style={estilos.botaoTeste}
           onPress={entrarComoTeste}
           activeOpacity={0.7}
         >
           <Text style={estilos.textoBotaoTeste}>Entrar como Aluno (Teste)</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         <TouchableOpacity
           style={estilos.linkContainer}

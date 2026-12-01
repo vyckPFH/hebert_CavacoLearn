@@ -21,6 +21,7 @@ function criarUsuarioPadrao(authUser: User): Usuario {
     // id_usuario: authUser.uid,
     nome: nomePadrao,
     email: email,
+    tipo: 'aluno',
     pontuacao: 0,
     nivel_atual: 1,
     topicos_concluidos: [],
