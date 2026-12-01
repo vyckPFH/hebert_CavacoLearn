@@ -1,4 +1,5 @@
 import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { colors, radius, typography } from '../theme';
 
 type InputProps = {
   rotulo: string;
@@ -27,7 +28,7 @@ export default function Input({
         value={valor}
         onChangeText={aoMudar}
         placeholder={placeholder}
-        placeholderTextColor="#7C926A"
+        placeholderTextColor={colors.placeholder}
         secureTextEntry={seguro}
         keyboardType={tecladoEmail ? 'email-address' : 'default'}
         autoCapitalize="none"
@@ -43,29 +44,29 @@ const estilos = StyleSheet.create({
     width: '100%',
   },
   rotulo: {
-    fontSize: 14,
-    fontFamily: 'Calistoga',
-    color: '#A8C590',
+    fontSize: typography.fontSize.bodySmall,
+    fontFamily: typography.fontFamily.primary,
+    color: colors.titulo,
     marginBottom: 4,
   },
   entrada: {
-    backgroundColor: '#43483E',
+    backgroundColor: colors.campoInput,
     borderWidth: 1.5,
-    borderColor: '#596A4C',
-    borderRadius: 20,
+    borderColor: colors.bordaInput,
+    borderRadius: radius.md,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    fontSize: 14,
-    fontFamily: 'Calistoga',
-    color: '#FFFFFF',
+    fontSize: typography.fontSize.bodySmall,
+    fontFamily: typography.fontFamily.primary,
+    color: colors.titulo,
   },
   entradaComErro: {
-    borderColor: '#811F20',
+    borderColor: colors.logoutBordas,
   },
   textoErro: {
-    fontSize: 12,
-    fontFamily: 'Calistoga',
-    color: '#C93032',
+    fontSize: typography.fontSize.small,
+    fontFamily: typography.fontFamily.primary,
+    color: colors.logoutTexto,
     marginTop: 4,
   },
 });

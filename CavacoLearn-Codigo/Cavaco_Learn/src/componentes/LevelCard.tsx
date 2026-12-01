@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Check, Star } from 'lucide-react-native';
 import { Nivel } from '../types';
-import { colors } from '../theme';
+import { colors, radius, typography } from '../theme';
 
 type LevelCardProps = {
   nivel: Nivel;
@@ -61,10 +61,10 @@ export default function LevelCard({
 
 const estilos = StyleSheet.create({
   cartao: {
-    backgroundColor: '#3D4933',
+    backgroundColor: colors.cards,
     borderWidth: 1.5,
-    borderColor: '#4C583F',
-    borderRadius: 16,
+    borderColor: colors.bordas,
+    borderRadius: radius.lg,
     padding: 14,
     marginBottom: 12,
   },
@@ -75,9 +75,9 @@ const estilos = StyleSheet.create({
     marginBottom: 6,
   },
   rotuloNivel: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 12,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
   },
   statusBadge: {
     flexDirection: 'row',
@@ -85,25 +85,25 @@ const estilos = StyleSheet.create({
     gap: 4,
   },
   statusConcluido: {
-    color: '#869B75',
-    fontFamily: 'Calistoga',
-    fontSize: 12,
+    color: colors.tagConcluido,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
   },
   statusDisponivel: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 12,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
   },
   titulo: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 18,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.subheading,
     marginBottom: 4,
   },
   descricao: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
     lineHeight: 18,
     marginBottom: 10,
   },
@@ -112,25 +112,25 @@ const estilos = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     borderTopWidth: 1,
-    borderTopColor: '#4C583F',
+    borderTopColor: colors.bordas,
     paddingTop: 10,
   },
   textoProgresso: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 12,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
   },
   capsulaBotao: {
-    backgroundColor: '#4C583F',
-    borderRadius: 14,
+    backgroundColor: colors.botoes,
+    borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     paddingVertical: 5,
     paddingHorizontal: 14,
   },
   textoAcao: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
   },
 });

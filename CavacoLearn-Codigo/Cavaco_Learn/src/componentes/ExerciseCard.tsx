@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Exercicio } from '../types';
+import { colors, radius, typography } from '../theme';
 
 type ExerciseCardProps = {
   exercicio: Exercicio;
@@ -40,31 +41,31 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(76, 88, 63, 0.3)',
+    borderBottomColor: colors.bordas,
   },
   info: {
     flex: 1,
   },
   titulo: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 15,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.body,
   },
   tituloConcluido: {
-    color: '#869B75',
+    color: colors.tagConcluido,
   },
   capsulaPontos: {
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
-    borderRadius: 16,
+    borderColor: colors.cards,
+    borderRadius: radius.md,
     paddingVertical: 4,
     paddingHorizontal: 10,
     marginLeft: 8,
   },
   textoPontos: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 12,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
   },
 });

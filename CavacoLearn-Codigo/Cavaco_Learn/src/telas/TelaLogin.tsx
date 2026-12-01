@@ -1,23 +1,26 @@
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Cabecalho, Input, Button, CavaquinhoIcone } from '../componentes';
 import { auth } from '../services/firebase';
-import { carregarUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
+import { carregarUsuarioLogado, getUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
+import { colors, radius, typography } from '../theme';
 
-type TelaLoginProps = {
-  aoNavegarParaCadastro: () => void;
-  aoSucessoLogin: () => void;
-};
-
-export default function TelaLogin({
-  aoNavegarParaCadastro,
-  aoSucessoLogin,
-}: TelaLoginProps) {
+export default function TelaLogin() {
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
   const [carregando, setCarregando] = useState(false);
   const [mensagemErro, setMensagemErro] = useState('');
+
+  // Se já existe usuário logado (sessão restaurada pelo _layout), redireciona para /inicio
+  useFocusEffect(
+    useCallback(() => {
+      if (getUsuarioLogado()) {
+        router.replace('/inicio');
+      }
+    }, [])
+  );
 
   async function aoEntrar() {
     if (!email.trim() || !senha.trim()) {
@@ -30,7 +33,7 @@ export default function TelaLogin({
     try {
       const credencial = await signInWithEmailAndPassword(auth, email.trim(), senha);
       await carregarUsuarioLogado(credencial.user.uid);
-      aoSucessoLogin();
+      router.replace('/inicio');
     } catch (erro: any) {
       console.warn('Erro ao autenticar no Firebase:', erro);
       const codigo = erro?.code || '';
@@ -49,21 +52,22 @@ export default function TelaLogin({
     }
   }
 
-  function entrarComoTeste() {
-    setUsuarioLogadoLocal({
-      id: 'usuario_teste',
-      id_usuario: 'usuario_teste',
-      nome: 'Nick',
-      email: email.trim() || 'nick@cavacolearn.com',
-      pontuacao: 3890,
-      nivel_atual: 1,
-      topicos_concluidos: [],
-      exercicios_concluidos: [],
-      musicas_desbloqueadas: [],
-      missoes_concluidas: [],
-    });
-    aoSucessoLogin();
-  }
+  // function entrarComoTeste() {
+  //   setUsuarioLogadoLocal({
+  //     id: 'usuario_teste',
+  //     // id_usuario: 'usuario_teste',
+  //     nome: 'Nick',
+  //     email: email.trim() || 'nick@cavacolearn.com',
+  //     tipo: 'aluno',
+  //     pontuacao: 3890,
+  //     nivel_atual: 1,
+  //     topicos_concluidos: [],
+  //     exercicios_concluidos: [],
+  //     musicas_desbloqueadas: [],
+  //     missoes_concluidas: [],
+  //   });
+  //   router.replace('/inicio');
+  // }
 
   return (
     <ScrollView contentContainerStyle={estilos.container}>
@@ -111,18 +115,18 @@ export default function TelaLogin({
           desabilitado={carregando}
         />
 
-        {/* Opção para teste caso o banco/auth ainda não tenha o usuário cadastrado */}
+        {/* Opção para teste caso o banco/auth ainda não tenha o usuário cadastrado
         <TouchableOpacity
           style={estilos.botaoTeste}
           onPress={entrarComoTeste}
           activeOpacity={0.7}
         >
           <Text style={estilos.textoBotaoTeste}>Entrar como Aluno (Teste)</Text>
-        </TouchableOpacity>
+        </TouchableOpacity> */}
 
         <TouchableOpacity
           style={estilos.linkContainer}
-          onPress={aoNavegarParaCadastro}
+          onPress={() => router.push('/cadastro')}
           activeOpacity={0.7}
         >
           <Text style={estilos.link}>Não tem conta? Cadastre-se</Text>
@@ -135,7 +139,7 @@ export default function TelaLogin({
 const estilos = StyleSheet.create({
   container: {
     flexGrow: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     padding: 16,
     paddingBottom: 40,
     width: '100%',
@@ -144,52 +148,52 @@ const estilos = StyleSheet.create({
   formulario: {
     padding: 24,
     width: '100%',
-    backgroundColor: '#3D4933',
-    borderRadius: 22,
+    backgroundColor: colors.cards,
+    borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     marginTop: 16,
   },
   logoSimbolo: {
     width: 68,
     height: 68,
-    borderRadius: 34,
-    backgroundColor: '#4C583F',
+    borderRadius: radius.pill,
+    backgroundColor: colors.logo,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
     alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 20,
   },
   caixaErro: {
-    backgroundColor: 'rgba(83, 17, 18, 0.6)',
-    borderColor: '#811F20',
+    backgroundColor: colors.logoutFundo,
+    borderColor: colors.logoutBordas,
     borderWidth: 1,
-    borderRadius: 12,
+    borderRadius: radius.sm,
     padding: 10,
     marginBottom: 14,
   },
   textoErro: {
-    color: '#FF8A8A',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.logoutTexto,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
     textAlign: 'center',
   },
   botaoTeste: {
     marginTop: 12,
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
-    borderRadius: 20,
+    borderColor: colors.cards,
+    borderRadius: radius.xl,
     paddingVertical: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   textoBotaoTeste: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
   },
   linkContainer: {
     alignItems: 'center',
@@ -197,8 +201,8 @@ const estilos = StyleSheet.create({
     paddingVertical: 6,
   },
   link: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
   },
 });

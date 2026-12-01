@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { ArrowBigLeft } from 'lucide-react-native';
-import { colors } from '../theme';
+import { colors, radius, typography } from '../theme';
 
 type CabecalhoProps = {
   titulo?: string;
@@ -29,11 +29,11 @@ export default function Cabecalho({
 
 const estilos = StyleSheet.create({
   container: {
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
     paddingVertical: 14,
     paddingHorizontal: 16,
     borderBottomWidth: 2,
-    borderBottomColor: '#3D4933',
+    borderBottomColor: colors.cards,
     borderBottomLeftRadius: 16,
     borderBottomRightRadius: 16,
     alignItems: 'center',
@@ -46,25 +46,25 @@ const estilos = StyleSheet.create({
     left: 12,
     top: 14,
     zIndex: 10,
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
-    borderRadius: 14,
+    borderColor: colors.cards,
+    borderRadius: radius.sm,
     paddingHorizontal: 8,
     paddingVertical: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
   titulo: {
-    fontSize: 22,
-    fontFamily: 'Calistoga',
-    color: '#A8C590',
+    fontSize: typography.fontSize.title,
+    fontFamily: typography.fontFamily.primary,
+    color: colors.titulo,
     textAlign: 'center',
   },
   subtitulo: {
-    fontSize: 13,
-    fontFamily: 'Calistoga',
-    color: '#7C926A',
+    fontSize: typography.fontSize.caption,
+    fontFamily: typography.fontFamily.primary,
+    color: colors.subTitulo,
     marginTop: 2,
     textAlign: 'center',
   },

@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Musica } from '../types';
+import { colors, radius, typography } from '../theme';
 
 type MusicCardProps = {
   musica: Musica;
@@ -45,50 +46,50 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(76, 88, 63, 0.4)',
+    borderBottomColor: colors.bordas,
   },
   info: {
     flex: 1,
   },
   titulo: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 16,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodyLarge,
     marginBottom: 2,
   },
   artista: {
-    color: '#7C926A',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
   },
   capsulaPontos: {
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
-    borderRadius: 18,
+    borderColor: colors.cards,
+    borderRadius: radius.lg,
     paddingVertical: 6,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   textoPontos: {
-    color: '#C3D15F',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.textoDestaque,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
   },
   capsulaLiberada: {
-    backgroundColor: '#4C583F',
+    backgroundColor: colors.botoes,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
-    borderRadius: 18,
+    borderColor: colors.cards,
+    borderRadius: radius.lg,
     paddingVertical: 6,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   textoLiberada: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 13,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.caption,
   },
 });
