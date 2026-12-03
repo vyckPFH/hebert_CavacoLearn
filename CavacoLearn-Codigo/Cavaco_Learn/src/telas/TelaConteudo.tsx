@@ -54,7 +54,6 @@ export default function TelaConteudo() {
                 id: topico.id || id,
                 titulo: topico.titulo,
                 blocos: topico.blocos,
-                conteudo: topico.conteudo,
               });
             }
           } else if (tipoNormalizado === 'exercicio') {
@@ -85,9 +84,7 @@ export default function TelaConteudo() {
                 titulo: `${musica.titulo} (${musica.artista})`,
                 blocos:
                   musica.blocos && musica.blocos.length > 0
-                    ? musica.blocos
-                    : musica.cifra
-                    ? [{ ordem: 1, tipo: 'cifra', configuracao: { conteudoCifra: musica.cifra } }]
+                    ? musica.blocos 
                     : [],
               });
             }

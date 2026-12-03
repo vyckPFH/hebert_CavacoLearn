@@ -8,9 +8,9 @@ export type Musica = {
   titulo: string;
   artista: string;
   tom: string;
-  dificuldade?: DificuldadeMusica;
-  pontuacaoDesbloqueio: number;
-  cifra?: string;
-  audioUrl?: string;
+  dificuldade?: DificuldadeMusica; //para informar o usuario e futuro sistema de perquisa
+  pontuacaoDesbloqueio: number; // pontuação que o usuario tem que ter na conta para poder estudar essa musica
   blocos?: BlocoConteudo[];
 }
+  // cifra?: string;
+  // audioUrl?: string;
