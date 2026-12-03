@@ -16,7 +16,7 @@ export type BlocoConteudo = {
     acorde?: string;
     cordas?: number[]; // [corda4, corda3, corda2, corda1]
     dedos?: number[];
-    url?: string;
+    url?: string; // precisa de uma URL válida (publica) para o arquivo de áudio ou vídeo que venha de uma fonte externa ex: YouTube, Vimeo, etc.
     bpm?: number;
     pergunta?: string;
     opcoes?: string[];

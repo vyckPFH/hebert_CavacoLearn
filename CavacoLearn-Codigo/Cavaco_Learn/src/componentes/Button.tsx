@@ -1,5 +1,5 @@
 import { StyleSheet, Text, TouchableOpacity } from 'react-native';
-import { colors } from '../theme';
+import { colors, radius, typography } from '../theme';
 
 type ButtonProps = {
   texto: string;
@@ -39,10 +39,10 @@ export default function Button({
 
 const estilos = StyleSheet.create({
   botaoPrincipal: {
-    backgroundColor: '#4C583F',
+    backgroundColor: colors.botoes,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
-    borderRadius: 20,
+    borderColor: colors.cards,
+    borderRadius: radius.xl,
     paddingVertical: 12,
     paddingHorizontal: 20,
     alignItems: 'center',
@@ -50,15 +50,15 @@ const estilos = StyleSheet.create({
     marginTop: 12,
   },
   textoPrincipal: {
-    color: '#A8C590',
-    fontSize: 16,
-    fontFamily: 'Calistoga',
+    color: colors.titulo,
+    fontSize: typography.fontSize.button,
+    fontFamily: typography.fontFamily.primary,
   },
   botaoSecundario: {
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
     borderWidth: 1.5,
-    borderColor: '#3D4933',
-    borderRadius: 20,
+    borderColor: colors.cards,
+    borderRadius: radius.xl,
     paddingVertical: 12,
     paddingHorizontal: 20,
     alignItems: 'center',
@@ -66,15 +66,15 @@ const estilos = StyleSheet.create({
     marginTop: 12,
   },
   textoSecundario: {
-    color: '#A8C590',
-    fontSize: 16,
-    fontFamily: 'Calistoga',
+    color: colors.titulo,
+    fontSize: typography.fontSize.button,
+    fontFamily: typography.fontFamily.primary,
   },
   botaoPerigo: {
-    backgroundColor: '#531112',
+    backgroundColor: colors.logout,
     borderWidth: 1.5,
-    borderColor: '#811F20',
-    borderRadius: 20,
+    borderColor: colors.logoutBordas,
+    borderRadius: radius.xl,
     paddingVertical: 12,
     paddingHorizontal: 20,
     alignItems: 'center',
@@ -82,9 +82,9 @@ const estilos = StyleSheet.create({
     marginTop: 12,
   },
   textoPerigo: {
-    color: '#C93032',
-    fontSize: 16,
-    fontFamily: 'Calistoga',
+    color: colors.logoutTexto,
+    fontSize: typography.fontSize.button,
+    fontFamily: typography.fontFamily.primary,
   },
   desabilitado: {
     opacity: 0.5,

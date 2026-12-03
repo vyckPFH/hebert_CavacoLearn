@@ -1,22 +1,39 @@
 import { StyleSheet, Text, View, TouchableOpacity, ScrollView } from 'react-native';
+import { useCallback, useState } from 'react';
+import { router, useFocusEffect } from 'expo-router';
 import { Cabecalho, CavaquinhoIcone } from '../componentes';
 import { getUsuarioLogado } from '../services/SessaoService';
+import { listarNiveis } from '../services/niveis';
 import { Usuario } from '../types';
+import { colors, radius, typography } from '../theme';
 
-type TelaInicioProps = {
-  aoAbrirAulas: () => void;
-  aoAbrirMusicas: () => void;
-  aoAbrirMissoes: () => void;
-  aoAbrirPerfil: () => void;
-};
+export default function TelaInicio() {
+  const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
 
-export default function TelaInicio({
-  aoAbrirAulas,
-  aoAbrirMusicas,
-  aoAbrirMissoes,
-  aoAbrirPerfil,
-}: TelaInicioProps) {
-  const usuario = getUsuarioLogado() as Usuario | null;
+  useFocusEffect(
+    useCallback(() => {
+      const usuarioAtual = getUsuarioLogado();
+      if (!usuarioAtual) {
+        router.replace('/');
+        return;
+      }
+      setUsuario({ ...usuarioAtual });
+    }, [])
+  );
+
+  async function abrirNiveis() {
+    try {
+      const niveis = await listarNiveis();
+      if (niveis.length > 0 && niveis[0].id) {
+        router.push('/nivel/' + niveis[0].id);
+        return;
+      }
+    } catch {
+      // Fallback para o nível inicial caso não haja conexão
+    }
+    router.push('/nivel/nivel_1');
+  }
+
   const nomeExibicao = usuario?.nome || 'Nick';
   const pontuacao = usuario?.pontuacao || 0;
 
@@ -26,7 +43,7 @@ export default function TelaInicio({
       <Cabecalho subtitulo={`Olá, ${nomeExibicao} !`} />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>
-        {/* Painel Central Flutuante (Cards #3D4933) */}
+        {/* Painel Central Flutuante */}
         <View style={estilos.painelCentral}>
           {/* Ícone da logotipo no centro superior */}
           <View style={estilos.areaLogo}>
@@ -37,15 +54,15 @@ export default function TelaInicio({
           <View style={estilos.gradeBotoes}>
             <TouchableOpacity
               style={estilos.botaoHub}
-              onPress={aoAbrirAulas}
+              onPress={abrirNiveis}
               activeOpacity={0.7}
             >
-              <Text style={estilos.textoBotao}>Aulas</Text>
+              <Text style={estilos.textoBotao}>Níveis</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={estilos.botaoHub}
-              onPress={aoAbrirPerfil}
+              onPress={() => router.push('/perfil')}
               activeOpacity={0.7}
             >
               <Text style={estilos.textoBotao}>Perfil</Text>
@@ -53,7 +70,7 @@ export default function TelaInicio({
 
             <TouchableOpacity
               style={estilos.botaoHub}
-              onPress={aoAbrirMusicas}
+              onPress={() => router.push('/musicas')}
               activeOpacity={0.7}
             >
               <Text style={estilos.textoBotao}>Músicas</Text>
@@ -61,7 +78,7 @@ export default function TelaInicio({
 
             <TouchableOpacity
               style={estilos.botaoHub}
-              onPress={aoAbrirMissoes}
+              onPress={() => router.push('/missoes')}
               activeOpacity={0.7}
             >
               <Text style={estilos.textoBotao}>Missões</Text>
@@ -82,11 +99,12 @@ export default function TelaInicio({
 const estilos = StyleSheet.create({
   tela: {
     flex: 1,
-    backgroundColor: '#000000',
+    backgroundColor: colors.fundo,
     width: '100%',
   },
 
   conteudo: {
+    flexGrow: 1,
     width: '100%',
     alignItems: 'center',
 
@@ -104,12 +122,12 @@ const estilos = StyleSheet.create({
   painelCentral: {
     width: '82%',
 
-    backgroundColor: '#282E23',
+    backgroundColor: colors.cards,
 
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
 
-    borderRadius: 16,
+    borderRadius: radius.lg,
 
     paddingTop: 14,
     paddingBottom: 16,
@@ -152,12 +170,12 @@ const estilos = StyleSheet.create({
     width: '48%',
     height: 44,
 
-    backgroundColor: '#282E23',
+    backgroundColor: colors.botoes,
 
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
 
-    borderRadius: 999,
+    borderRadius: radius.pill,
 
     alignItems: 'center',
     justifyContent: 'center',
@@ -166,10 +184,10 @@ const estilos = StyleSheet.create({
   },
 
   textoBotao: {
-    color: '#A8C590',
+    color: colors.titulo,
 
-    fontFamily: 'Calistoga',
-    fontSize: 17,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.button,
 
     textAlign: 'center',
   },
@@ -181,12 +199,12 @@ const estilos = StyleSheet.create({
   cardPontuacao: {
     width: '82%',
 
-    backgroundColor: '#282E23',
+    backgroundColor: colors.cards,
 
     borderWidth: 2,
-    borderColor: '#3D4933',
+    borderColor: colors.cards,
 
-    borderRadius: 16,
+    borderRadius: radius.lg,
 
     paddingVertical: 18,
     paddingHorizontal: 20,
@@ -196,10 +214,10 @@ const estilos = StyleSheet.create({
   },
 
   rotuloPontuacao: {
-    color: '#A8C590',
+    color: colors.titulo,
 
-    fontFamily: 'Calistoga',
-    fontSize: 19,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.subheadingLarge,
 
     marginBottom: 3,
 
@@ -207,10 +225,10 @@ const estilos = StyleSheet.create({
   },
 
   valorPontuacao: {
-    color: '#C3D15F',
+    color: colors.textoDestaque,
 
-    fontFamily: 'Calistoga',
-    fontSize: 30,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.display,
 
     textAlign: 'center',
   },

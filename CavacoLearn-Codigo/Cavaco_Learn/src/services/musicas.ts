@@ -2,6 +2,7 @@ import {
   collection,
   doc,
   addDoc,
+  getDoc,
   getDocs,
   updateDoc,
   deleteDoc,
@@ -26,6 +27,13 @@ export async function listarMusicas(): Promise<Musica[]> {
     id: doc.id,
     ...(doc.data() as Omit<Musica, "id">),
   }));
+}
+
+export async function buscarMusica(id: string): Promise<Musica | null> {
+  const ref = doc(db, COLECAO, id);
+  const snapshot = await getDoc(ref);
+  if (!snapshot.exists()) return null;
+  return { id: snapshot.id, ...(snapshot.data() as Omit<Musica, "id">) };
 }
 
 export async function atualizarMusica(id: string, dados: Partial<Musica>): Promise<void> {

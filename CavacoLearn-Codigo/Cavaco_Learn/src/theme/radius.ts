@@ -1,8 +1,8 @@
 // Escala de bordas arredondadas oficiais CavacoLearn V1
 export const radius = {
-  sm: 6,
-  md: 10,
-  lg: 16,
-  xl: 20,
+  sm: 14,
+  md: 16,
+  lg: 18,
+  xl: 22,
   pill: 999,
 };

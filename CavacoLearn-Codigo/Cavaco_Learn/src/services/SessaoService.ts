@@ -18,9 +18,10 @@ function criarUsuarioPadrao(authUser: User): Usuario {
   const nomePadrao = authUser.displayName || (email ? email.split('@')[0] : 'Aluno');
   return {
     id: authUser.uid,
-    id_usuario: authUser.uid,
+    // id_usuario: authUser.uid,
     nome: nomePadrao,
     email: email,
+    tipo: 'aluno',
     pontuacao: 0,
     nivel_atual: 1,
     topicos_concluidos: [],
@@ -46,7 +47,7 @@ export async function carregarUsuarioLogado(uid: string): Promise<void> {
     const usuarioPadrao = criarUsuarioPadrao(auth.currentUser);
     usuarioLogado = usuarioPadrao;
     try {
-      await cadastrarUsuario(uid, { nome: usuarioPadrao.nome, email: usuarioPadrao.email });
+      await cadastrarUsuario(uid, { nome: usuarioPadrao.nome, email: usuarioPadrao.email || '' });
     } catch (e) {
       console.warn('Não foi possível salvar perfil no Firestore:', e);
     }

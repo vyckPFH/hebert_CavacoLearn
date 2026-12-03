@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Topico } from '../types';
+import { colors, typography } from '../theme';
 
 type TopicCardProps = {
   topico: Topico;
@@ -37,21 +38,21 @@ const estilos = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(76, 88, 63, 0.3)',
+    borderBottomColor: colors.bordas,
   },
   titulo: {
-    color: '#A8C590',
-    fontFamily: 'Calistoga',
-    fontSize: 15,
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.body,
     flex: 1,
   },
   tituloConcluido: {
-    color: '#869B75',
+    color: colors.tagConcluido,
   },
   marcadorConcluido: {
-    color: '#869B75',
-    fontFamily: 'Calistoga',
-    fontSize: 14,
+    color: colors.tagConcluido,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
     marginLeft: 8,
   },
 });
