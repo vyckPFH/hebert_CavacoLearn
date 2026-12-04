@@ -11,11 +11,17 @@ A identidade visual do aplicativo foi elaborada levando em conta a acessibilidad
 
 A tela Home do app funciona como ponto central de acesso às áreas de Aulas, Músicas, Missões, Perfil e Pontuação atual. Os elementos interativos são representados principalmente por botões, campos de entrada e ícones. 
 
-A tela de login apresenta campos para inserção do gmail e senha, além de botões para entrada e cadastro.
+A tela de login apresenta campos para inserção do email e da senha, além de botões para entrada e cadastro.
 
 As telas possuem uma estrutura comum entre elas, com um cabeçalho superior, título da seção e elementos gráficos relacionados à identidade do aplicativo. Nas telas internas são utilizados elementos de retorno para facilitar a navegação entre as diferentes partes do sistema.
 
-Os conteúdos são dispostos em blocos, ou seja, cada tópico, exercício ou música pode ser composto por diferentes componentes, incluindo textos, imagens, áudios, vídeos e outros recursos multimídia, o que torna sua apresentação visual bem dinâmica.
+Os conteúdos são organizados em blocos ordenados. A especificação prevê diferentes formatos, mas nem todos estão implementados no aplicativo.
+
+### Estado da implementação
+
+Na implementação atual, o aplicativo apresenta blocos de texto e enunciado, cifras e informações textuais de acordes. Um bloco `audio` pode mostrar texto e BPM, mas não reproduz áudio. Não há tipo `imagem` no modelo atual nem reprodução específica de blocos `video`. Esses formatos permanecem como possibilidades futuras, não como funcionalidades disponíveis ao aluno.
+
+As diretrizes que mencionam imagens, áudios e vídeos descrevem a evolução desejada da interface e não devem ser interpretadas como suporte já implementado.
 
 ### Diretrizes gerais de UI (Geral/Principais)
 * Priorizar dispositivos móveis, seguindo a estratégia Mobile-First;

@@ -10,11 +10,11 @@ O projeto é organizado em diretórios principais, que agrupam o código-fonte d
 
 ## 2. Visão geral da arquitetura
 
-O CavacoLearn é um sistema composto por dois módulos, o aplicativo móvel destinado ao acesso ao conteúdo e o painel Web para administração.
+O CavacoLearn oferece duas experiências: o aplicativo destinado aos alunos e as telas administrativas acessadas pela Web. As duas fazem parte do mesmo projeto Expo/React Native e compartilham rotas, componentes, tipos, serviços e configuração do Firebase; o painel não é um projeto Web independente.
 
-O aplicativo móvel é desenvolvido com React Native, utilizando Expo e TypeScript. Para o armazenamento e a comunicação com os dados, o projeto utiliza os serviços do Firebase, incluindo Firebase Authentication e Cloud Firestore. As operações de leitura e escrita são realizadas por meio dos serviços implementados no projeto. Esses serviços utilizam o SDK do Firebase para acessar os dados armazenados no Firestore e os recursos de autenticação.
+O projeto é desenvolvido com React Native, Expo e TypeScript, e utiliza Firebase Authentication e Cloud Firestore. As operações de leitura e escrita são realizadas pelos serviços em `src/services/`, que usam o SDK do Firebase.
 
-O painel Web será responsável pelas funcionalidades administrativas do sistema, permitindo o gerenciamento dos conteúdos e das informações utilizadas pelo aplicativo. É desenvolvido com [...] 
+As telas administrativas podem ser abertas no navegador por meio das rotas do Expo Router em `app/admin/`. Elas usam os mesmos serviços e dados do aplicativo.
 
 De maneira geral, a arquitetura pode ser representada pelo seguinte fluxo:
 
@@ -68,7 +68,7 @@ hebert_CavacoLearn/
 - **`Cavaco_Learn/`** é o projeto Expo/React Native. Ele atende ao aplicativo móvel e também fornece as rotas administrativas acessadas pela Web, reaproveitando serviços, tipos, componentes e autenticação. Portanto, o painel não é um projeto independente nesta estrutura.
 - **`app/`** contém os arquivos de rota do Expo Router. A hierarquia de pastas determina os caminhos da aplicação; por exemplo, `app/admin/` reúne endereços do painel, enquanto `app/conteudo/` e `app/nivel/` usam segmentos dinâmicos para identificar o item consultado.
 - **`src/`** concentra a implementação organizada em camadas. `componentes/` apresenta elementos de interface reutilizáveis; `telas/` compõe páginas completas; `services/` concentra acesso ao Firebase e operações de dados; `types/` descreve o formato dos dados; `theme/` centraliza decisões visuais; e `utils/` reúne funções auxiliares.
-- **`assets/`** guarda recursos estáticos incluídos no aplicativo, como imagens e ícones. Arquivos de conteúdo enviados por administradores devem ser armazenados no Firebase Storage, não nesta pasta do código.
+- **`assets/`** guarda recursos estáticos incluídos no projeto, como imagens, fontes e ícones. O painel atual não oferece envio de arquivos de conteúdo para o Firebase Storage.
 - **`documentacao/`** mantém os artefatos de análise e especificação. Os casos de uso registram interações, as interfaces descrevem a experiência visual, e os documentos da raiz detalham arquitetura, dados, requisitos, regras e visão do produto.
 - **`README.md`** serve como ponto de entrada para quem abre o repositório, com contexto e instruções gerais. **`LICENSE`** informa as condições de uso e distribuição do código.
 - **`package.json`, `package-lock.json`, `app.json` e `tsconfig.json`** configuram, respectivamente, dependências e comandos npm, versões resolvidas, opções do Expo e verificação TypeScript.
@@ -78,17 +78,17 @@ hebert_CavacoLearn/
 
 ## 4. Organização dos módulos do sistema
 
-O sistema CavacoLearn é organizado em módulos que possuem responsabilidades específicas, permitindo separar as funcionalidades destinadas aos usuários das funcionalidades administrativas.
+O sistema CavacoLearn separa as funcionalidades destinadas aos alunos das funcionalidades administrativas, mas ambas são experiências do mesmo projeto.
 
-### 4.1. Aplicativo Mobile
+### 4.1. Experiência do aluno
 
-O aplicativo móvel é responsável por disponibilizar os conteúdos de aprendizagem, exercícios, músicas e demais funcionalidades destinadas aos usuários.
+O aplicativo disponibiliza conteúdos de aprendizagem, exercícios, músicas e demais funcionalidades destinadas aos alunos, incluindo níveis, progresso, missões e perfil.
 
-Sua estrutura utiliza React Native, Expo e TypeScript, com organização interna em diretórios responsáveis pelos serviços, tipos de dados e recursos visuais.
+Sua estrutura utiliza React Native, Expo e TypeScript, com rotas em `app/` e implementação organizada em `src/`.
 
-### 4.2. Painel Web
+### 4.2. Experiência administrativa na Web
 
-O painel Web será responsável pela administração e pelo gerenciamento das informações utilizadas pelo sistema.
+As telas administrativas são acessadas pelo navegador, mas não constituem outro projeto nem possuem dependências ou serviços próprios. O acesso é protegido pelas verificações administrativas implementadas nas telas.
 
 Entre suas responsabilidades estão:
 
@@ -100,111 +100,77 @@ Entre suas responsabilidades estão:
 - Administração de informações utilizadas pelo aplicativo.
 - Cadastro e gerenciamento de usuários alunos.
 
+O gerenciamento de conteúdo atualmente oferece campos para os tipos de bloco texto, enunciado, cifra e diagrama de acorde. Tipos existentes fora desse conjunto não podem ser editados pelo editor administrativo. A disponibilidade de campos no painel não implica, por si só, suporte completo de renderização no aplicativo.
+
 ---
 
-## 5. Estrutura do código do aplicativo Mobile
+## 5. Estrutura do projeto Expo
 
-Dentro da pasta `Cavaco_Learn/`, encontra-se a estrutura específica do aplicativo móvel. O código está organizado em diretórios e arquivos responsáveis pela implementação das funcionalidades, comunicação com o Firebase, definição dos tipos de dados e configuração do ambiente de desenvolvimento.
+Dentro de `Cavaco_Learn/` ficam as rotas do aplicativo e do painel Web, além dos componentes, telas, serviços, tipos e configurações compartilhados.
 
 ```text
 Cavaco_Learn/
+├── app/                              # Rotas do Expo Router para aluno e administrador
+│   ├── admin/                        # Rotas administrativas
+│   ├── conteudo/[tipo]/[id].tsx      # Rota dinâmica para conteúdo
+│   ├── nivel/[id].tsx                # Rota dinâmica para nível
+│   ├── _layout.tsx                   # Layout e navegação raiz
+│   └── *.tsx                         # Demais rotas da aplicação
 ├── src/
-│   ├── componentes/
-│   │   ├── IconeNivel.tsx           # Mapeia opções de ícone para componentes Lucide
-│   │   ├── NivelCard.tsx            # Apresenta nível, progresso, ícone e cor opcionais
-│   │   ├── ContentRenderer.tsx      # Renderiza os blocos de conteúdo
-│   │   ├── index.ts                 # Reexporta componentes reutilizáveis
-│   │   └── PainelAdministrativo/    # Componentes compartilhados das telas administrativas
-│   ├── services/
-│   │   ├── exercicios.ts
-│   │   ├── firebase.ts
-│   │   ├── missoes.ts
-│   │   ├── musicas.ts
-│   │   ├── niveis.ts
-│   │   ├── topicos.ts
-│   │   ├── UsuarioService.ts
-│   │   └── SessaoService.ts
-│   ├── types/
-│   │   ├── bloco.ts
-│   │   ├── exercicio.ts
-│   │   ├── index.ts
-│   │   ├── missao.ts
-│   │   ├── musica.ts
-│   │   ├── nivel.ts
-│   │   ├── topico.ts
-│   │   └── usuario.ts
-│   ├── telas/
-│   │   ├── TelaNiveis.tsx          # Lista os níveis disponíveis
-│   │   ├── TelaNivel.tsx           # Exibe tópicos e exercícios de um nível
-│   │   └── admin/
-│   │       ├── TelaAdminNiveis.tsx # CRUD administrativo de níveis
-│   │       └── useAdminGuard.ts    # Valida o acesso às telas administrativas
-│   ├── theme/
-│   │   ├── colors.ts               # Cores do tema
-│   │   ├── typography.ts           # Tipografia do tema
-│   │   └── index.ts                # Exportações do tema
-│   └── utils/
-│       ├── alerta.ts               # Apresentação de alertas
-│       └── cores.ts                # Validação de cores hexadecimais
-├── assets/
-├── app.json
-├── package.json
-└── tsconfig.json
+│   ├── componentes/                  # Componentes reutilizáveis
+│   │   ├── PainelAdministrativo/     # Componentes compartilhados pelo painel
+│   │   ├── ContentRenderer.tsx       # Renderização dos blocos para o aluno
+│   │   └── EditorBlocosAdmin.tsx     # Edição dos tipos de bloco suportados
+│   ├── services/                     # Acesso ao Firebase e operações de dados
+│   ├── telas/                        # Telas usadas pelas rotas
+│   │   └── admin/                    # Telas administrativas e proteção de acesso
+│   ├── theme/                        # Cores, tipografia, espaçamento e bordas
+│   ├── types/                        # Tipos TypeScript dos dados
+│   └── utils/                        # Funções auxiliares
+├── assets/                           # Recursos estáticos incluídos no projeto
+├── app.json                          # Configuração do Expo
+├── package.json                      # Dependências e comandos do projeto
+├── package-lock.json                 # Versões resolvidas das dependências
+└── tsconfig.json                     # Configuração do TypeScript
 ```
 
-As pastas e os arquivos possuem as seguintes responsabilidades:
+As principais pastas e arquivos possuem as seguintes responsabilidades:
 
-### 5.1. Pasta `src/`
+### 5.1. Pasta `app/`
 
-A pasta `src/` concentra o código-fonte principal do aplicativo. Nela ficam organizados os serviços e as definições de tipos utilizados pelas funcionalidades do sistema.
+Contém os arquivos de rota do Expo Router. A hierarquia das pastas define os caminhos da aplicação, incluindo as rotas administrativas em `app/admin/`.
 
-### 5.2. Pasta `services/`
+### 5.2. Pasta `src/componentes/`
 
-Responsável por concentrar os serviços que realizam operações de negócio e comunicação com o Firebase.
+Contém componentes reutilizáveis da interface. `ContentRenderer.tsx` exibe os blocos de conteúdo ao aluno; `EditorBlocosAdmin.tsx` oferece edição dos tipos de bloco suportados; `PainelAdministrativo/` reúne elementos compartilhados pelas telas administrativas.
 
-### 5.3. Pasta `types/`
+### 5.3. Pasta `src/telas/`
 
-Responsável por definir as estruturas e os tipos de dados utilizados no aplicativo, contribuindo para a organização e a tipagem do código TypeScript.
+Contém telas completas da aplicação. `admin/` reúne as telas de gerenciamento e `useAdminGuard.ts`, que verifica o acesso administrativo.
 
-### 5.4. Pasta `assets/`
+### 5.4. Pasta `src/services/`
 
-Armazena recursos utilizados pelo aplicativo, como imagens, fontes e outros arquivos visuais necessários à interface.
+Concentra operações de dados e integração com Firebase. Há serviços para níveis, tópicos, exercícios, músicas, missões e usuários, além da configuração Firebase e do gerenciamento da sessão.
 
-### 5.5. Arquivo `App.tsx`
+### 5.5. Pasta `src/types/`
 
-Representa o componente principal da aplicação React Native, funcionando como ponto de entrada da interface do aplicativo.
+Define os tipos TypeScript usados pelos dados do sistema, incluindo os tipos de bloco de conteúdo.
 
-### 5.6. Arquivo `app.json`
+### 5.6. Pasta `src/theme/`
 
-Contém configurações do projeto Expo, como informações e parâmetros utilizados na execução e compilação do aplicativo.
+Centraliza cores, tipografia, espaçamento e bordas usados pela interface.
 
-### 5.7. Arquivo `index.ts`
+### 5.7. Pasta `src/utils/`
 
-Define o ponto de entrada utilizado para registrar e iniciar a aplicação.
+Reúne funções auxiliares. `cores.ts`, por exemplo, contém validação de cores hexadecimais.
 
-### 5.8. Arquivo `package.json`
+### 5.8. Pasta `assets/`
 
-Armazena informações do projeto, dependências utilizadas e scripts disponíveis para execução de comandos.
+Armazena recursos estáticos incluídos no projeto.
 
-### 5.9. Arquivo `tsconfig.json`
+### 5.9. Arquivos de configuração
 
-Contém as configurações do TypeScript, definindo parâmetros utilizados na verificação e compilação do código.
-
-### 5.10. Pasta `componentes/`
-
-Contém os componentes reutilizáveis, como pedaços de tela, botões, inputs, entre outros.
-
-`IconeNivel.tsx` mapeia as opções controladas de ícone para componentes da biblioteca Lucide. `NivelCard.tsx` exibe o ícone e a cor de destaque opcionais cadastrados para cada nível. A pasta `PainelAdministrativo/` reúne componentes compartilhados pelas telas administrativas.
-
-### 5.11. Pasta `telas/`
-
-Contém a organização e estrutura completa das telas, conectando os componentes e funções oferecidas. 
-
-### 5.12. Pasta `utils/`
-
-Contém funções utilitárias, como helpers e formatações.
-
-`cores.ts` valida cores no formato hexadecimal `#RRGGBB` antes de serem salvas ou renderizadas.
+`app.json` configura o Expo; `package.json` declara dependências e comandos; `package-lock.json` registra as versões resolvidas; e `tsconfig.json` configura o TypeScript. O projeto usa Expo Router como entrada e organização de rotas; não há arquivos `App.tsx` ou `index.ts` na raiz do projeto como ponto de entrada.
 
 ---
 
@@ -216,42 +182,30 @@ A organização interna do sistema utiliza camadas com responsabilidades distint
 
 Responsável pela apresentação das informações ao usuário e pela interação com as funcionalidades do sistema.
 
-No aplicativo Mobile, a organização contempla:
+Na experiência do aluno, a organização contempla:
 
 - `telas/`: reúne as telas completas do aplicativo, associadas aos fluxos de navegação.
-- `componentes/`: reúne componentes reutilizáveis da interface, como botões, campos de entrada e outros elementos visuais.
+- `componentes/`: reúne componentes reutilizáveis da interface, como botões, campos de entrada e o renderer de conteúdo.
 
-No painel Web, esta camada é responsável pela apresentação das funcionalidades administrativas, incluindo suas páginas, componentes visuais e elementos de interação. 
-A organização contempla:
-
-- ``:
-- ``: 
+As telas administrativas são implementadas na mesma estrutura: rotas em `app/admin/`, telas em `src/telas/admin/` e componentes compartilhados em `src/componentes/PainelAdministrativo/`.
 
 ### 6.2. Camada de serviços
 
 Responsável por concentrar operações relacionadas às funcionalidades do sistema e à comunicação com serviços externos.
 
-Essa responsabilidade é representada principalmente pela pasta `src/services/`, que contém os arquivos responsáveis pelas operações com usuários, níveis, tópicos, exercícios e músicas, além da configuração do Firebase.
-
-No painel web, não existe necessariamente uma camada de serviços.
+Essa responsabilidade é representada por `src/services/`. Tanto as telas do aluno quanto as administrativas chamam esses serviços, que usam o SDK do Firebase.
 
 ### 6.3. Camada de tipos
 
-Responsável por definir interfaces, tipos e estruturas de dados utilizados pelas funcionalidades do sistema mobile. É representada pela pasta `src/types/`.
-
-No painel web, não existe necessariamente uma camada de tipos.
+Responsável por definir interfaces, tipos e estruturas de dados utilizadas pelas duas experiências. É representada pela pasta `src/types/`.
 
 ### 6.4. Camada de utilitários
 
-Contém funções auxiliares e reutilizáveis, como formatações, conversões e outras operações que possam ser utilizadas em diferentes partes do sistema. É representada pela pasta `utils/`.
-
-No painel web, não existe necessariamente uma camada de utilitários.
+Contém funções auxiliares e reutilizáveis usadas pelas diferentes partes do sistema. É representada pela pasta `src/utils/`.
 
 ### 6.5. Camada de recursos visuais
 
 Representada pela pasta `assets/` no sistema mobile, responsável por armazenar imagens, fontes e demais recursos utilizados na apresentação visual do aplicativo. 
-
-### 6.6. Camada de [...]
 
 ---
 
@@ -273,21 +227,9 @@ O Cloud Firestore é utilizado como banco de dados para armazenar as informaçõ
 
 Os serviços utilizam operações disponibilizadas pelo SDK do Firebase, como `collection`, `doc`, `getDoc`, `getDocs`, `addDoc`, `setDoc`, `updateDoc`, `deleteDoc`, `query`, `where`, e `orderBy`.
 
-### 7.3. Integração do painel Web com o Firebase
+### 7.3. Uso do Firebase pelas telas administrativas
 
-**[A ser preenchido após a implementação e análise do painel Web.]**
-
-Nesta seção serão descritos:
-
-- A configuração do Firebase no painel Web.
-- Os recursos de autenticação utilizados.
-- A comunicação com o Cloud Firestore.
-- As operações de leitura e escrita realizadas pelo painel.
-- A relação entre as operações administrativas e os dados consumidos pelo aplicativo Mobile.
-
-### 7.4. Integração compartilhada entre os módulos
-
-**[A ser preenchido caso sejam identificadas configurações ou serviços compartilhados entre Mobile e Web.]**
+As telas administrativas usam a mesma configuração em `src/services/firebase.ts`, a autenticação do Firebase e os serviços compartilhados com o aplicativo. As operações de gerenciamento são executadas diretamente pelos serviços do projeto no Cloud Firestore. Não há uma API REST intermediária nem uma segunda configuração Firebase exclusiva para o painel.
 
 ---
 
@@ -306,13 +248,13 @@ Entre os tipos de bloco identificados estão:
 
 A estrutura `BlocoConteudo` permite representar informações relacionadas ao conteúdo, como tipo, ordem e configuração, sendo possível definir diferentes formatos de conteúdo dentro da estrutura de aprendizagem. 
 
-### 8.1. Gerenciamento dos blocos pelo painel Web
+### 8.1. Gerenciamento e renderização atuais
 
-**[A ser preenchido após a implementação do painel Web.]**
+O editor administrativo permite criar e editar blocos `texto`, `enunciado`, `cifra` e `diagrama_acorde`. É possível alterar a ordem desses blocos. Quando um registro possui um tipo fora desse conjunto, o editor informa que ele é preservado, mas não pode ser editado por esse gerenciador.
 
-Nesta seção será descrita a forma como os blocos de conteúdo serão cadastrados, editados, organizados e disponibilizados por meio do painel administrativo.
+O renderer do aluno apresenta texto e enunciado como texto, cifra como texto em um card, e diagrama de acorde com nome e informação textual dos dedos. Para blocos `audio`, exibe um card com informações textuais, como BPM, mas não reproduz arquivo de áudio. Não há tipo `imagem` na união atual de tipos; blocos `video` não têm reprodução específica. Tipos não tratados são apresentados pelo caminho de fallback textual do renderer. Portanto, a existência de tipos no modelo de dados não significa que haja suporte completo de cadastro ou exibição.
 
-Também será documentada a relação entre a estrutura dos blocos cadastrados no painel e os tipos de dados utilizados pelo aplicativo Mobile.
+A validação do editor verifica os campos preenchidos em cada bloco, mas permite salvar uma lista vazia de blocos. Assim, a exigência de conteúdo obrigatório descrita em alguns casos de uso ainda não é aplicada pelo formulário.
 
 ---
 
@@ -334,7 +276,7 @@ Os arquivos `niveis.ts`, `topicos.ts`, `exercicios.ts`, `musicas.ts` e `missoes.
 
 ### 9.2. Operações relacionadas aos usuários
 
-O arquivo `usuarios.ts` concentra operações relacionadas aos perfis dos usuários e ao acompanhamento do progresso.
+Os arquivos `UsuarioService.ts` e `SessaoService.ts` concentram operações relacionadas aos perfis dos usuários, ao acompanhamento do progresso e à sessão.
 
 Entre as operações gerais estão:
 
@@ -348,23 +290,25 @@ Entre as operações gerais estão:
 
 Os pontos de um exercício são definidos no próprio exercício e creditados uma única vez na primeira conclusão, usando o registro de exercícios concluídos. As recompensas de missões são creditadas após o resgate.
 
-### 9.3. Fluxo de dados do painel Web
+### 9.3. Fluxo das operações administrativas
 
-**[A ser preenchido após a implementação e análise do painel Web.]**
+1. O administrador acessa uma rota em `app/admin/` e passa pela verificação de acesso administrativo.
+2. A tela carrega registros e opções de relacionamento por meio dos serviços em `src/services/`.
+3. O administrador preenche ou altera os campos disponíveis e confirma a operação.
+4. A tela valida os campos previstos no formulário e chama o serviço correspondente.
+5. O serviço lê ou grava os dados no Cloud Firestore; a tela apresenta o resultado e atualiza a listagem.
 
-Nesta seção será apresentado o fluxo das operações administrativas, desde a interação do administrador com a interface até a execução das operações nos serviços e no banco de dados.
+As operações de exclusão exibem confirmação, mas os serviços de exclusão consultados removem diretamente o documento. Não foi identificada uma verificação de dependências associadas antes da exclusão.
 
-### 9.4. Comunicação entre Mobile e Web
+### 9.4. Dados compartilhados entre as experiências
 
-**[A ser preenchido após a análise dos dois módulos.]**
-
-Nesta seção será documentada a relação entre o painel administrativo e o aplicativo móvel, considerando a criação, atualização, consulta e utilização dos dados do sistema.
+O aplicativo e as telas administrativas utilizam as mesmas coleções do Cloud Firestore por meio dos serviços compartilhados. Um cadastro ou edição realizado no painel passa a compor os dados consultados pelo aplicativo; não existe sincronização entre dois bancos ou comunicação entre dois projetos separados.
 
 ---
 
-## 10. Dependências do aplicativo mobile
+## 10. Dependências e configuração
 
-As dependências utilizadas pelo aplicativo são declaradas no arquivo `package.json`, localizado na pasta do projeto mobile.
+As dependências utilizadas pelas experiências do aluno e administrativa são declaradas em um único `package.json`, na raiz de `Cavaco_Learn/`.
 
 Entre as principais tecnologias e bibliotecas utilizadas estão:
 
@@ -374,17 +318,7 @@ Entre as principais tecnologias e bibliotecas utilizadas estão:
 - Firebase: serviços de autenticação e armazenamento.
 - AsyncStorage: persistência local utilizada na configuração da autenticação no ambiente React Native.
 
-As bibliotecas instaladas ficam disponíveis na pasta `node_modules/`, gerada durante a instalação das dependências.
-
-## 11. Dependências do painel web
-
-**[A ser preenchido após a implementação do painel Web.]**
-
-Nesta seção serão apresentadas as bibliotecas, dependências e ferramentas declaradas no projeto Web.
-
-### 10.2. Dependências compartilhadas
-
-**[A ser preenchido caso sejam identificadas dependências utilizadas por mais de um módulo.]**
+As bibliotecas instaladas ficam disponíveis em `node_modules/`, diretório gerado localmente. Não há um `package.json` independente para o painel Web.
 
 ---
 
@@ -408,7 +342,7 @@ Exemplos:
 | Classe | `UsuarioPerfil` |
 | Variável | `nomeUsuario` |
 | Função | `obterPerfil()` |
-| Arquivo | `usuarios.ts` |
+| Arquivo | `UsuarioService.ts` |
 | Arquivo | `regras_de_negocio.md` |
 
 A adoção desses padrões busca manter a consistência e facilitar a manutenção do projeto.
@@ -417,24 +351,14 @@ Os padrões de nomenclatura utilizados no painel Web são os mesmos.
 
 ---
 
-## 12. Configuração do aplicativo
+## 12. Configuração do projeto
 
 A configuração do ambiente de desenvolvimento está distribuída entre os arquivos principais do projeto:
 
 - `app.json`: configurações do Expo.
 - `package.json`: dependências e scripts.
 - `tsconfig.json`: configurações do TypeScript.
-- `index.ts`: ponto de entrada da aplicação.
-- `App.tsx`: componente raiz do aplicativo.
+- `app/_layout.tsx`: layout raiz e configuração da navegação do Expo Router.
+- Arquivos em `app/`: rotas das experiências do aluno e administrativa.
 
-Esses arquivos permitem configurar e executar o aplicativo dentro do ambiente definido pelo Expo e pelo React Native.
-
-## 13. Configuração do painel Web
-
-**[A ser preenchido após a implementação do painel Web.]**
-
-Nesta seção serão descritos os arquivos de configuração do ambiente Web, incluindo o ponto de entrada, as configurações do projeto, os scripts e os demais parâmetros necessários para sua execução.
-
-### 14. Configuração de integração entre os módulos
-
-**[A ser preenchido caso existam configurações específicas para a comunicação ou utilização conjunta dos módulos Mobile e Web.]**
+As rotas administrativas usam a configuração Web do mesmo projeto Expo. Não há arquivos de entrada, dependências ou configuração específicos para um segundo projeto de painel.
