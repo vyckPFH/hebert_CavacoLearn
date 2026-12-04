@@ -1,9 +1,21 @@
-import { collection, doc, getDoc, getDocs, query, where, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import {
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  increment,
+  onSnapshot,
+  query,
+  runTransaction,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 import { deleteUser } from 'firebase/auth';
 import { db, auth } from './firebase';
-import { Usuario } from '../types';
-import { arrayUnion, increment, onSnapshot} from "firebase/firestore";
-import { Usuario as UsuarioPerfil } from "../types";
+import { Usuario, Usuario as UsuarioPerfil } from '../types';
 
 const COLECAO = 'usuarios';
 
@@ -44,6 +56,21 @@ export async function buscarUsuarioPorId(id: string): Promise<Usuario | undefine
   const snapshot = await getDoc(ref);
   if (!snapshot.exists()) return undefined;
   return { id: snapshot.id, ...snapshot.data() } as Usuario;
+}
+
+export async function listarUsuarios(): Promise<Usuario[]> {
+  const snapshot = await getDocs(collection(db, COLECAO));
+  return snapshot.docs.map((documento) => ({
+    ...(documento.data() as Omit<Usuario, 'id'>),
+    id: documento.id,
+  }));
+}
+
+export async function atualizarUsuarioAdmin(
+  id: string,
+  dados: Partial<Pick<Usuario, 'nome' | 'tipo'>>
+): Promise<void> {
+  await updateDoc(doc(db, COLECAO, id), dados);
 }
 
 export async function atualizarUsuario(
@@ -143,12 +170,36 @@ export async function concluirTopico(
 export async function concluirExercicio(
   userId: string,
   exercicioId: string,
-  pontosGanhos: number = 20
-): Promise<void> {
+  pontosGanhos: number
+): Promise<{ jaConcluido: boolean; pontuacao: number }> {
+  if (!Number.isInteger(pontosGanhos) || pontosGanhos < 0) {
+    throw new Error('A pontuação do exercício deve ser um inteiro não negativo.');
+  }
+
   const ref = doc(db, COLECAO, userId);
-  await updateDoc(ref, {
-    exercicios_concluidos: arrayUnion(exercicioId),
-    pontuacao: increment(pontosGanhos),
+  return runTransaction(db, async (transacao) => {
+    const snapshot = await transacao.get(ref);
+    if (!snapshot.exists()) {
+      throw new Error('Perfil do usuário não encontrado.');
+    }
+
+    const dados = snapshot.data();
+    const exerciciosConcluidos: string[] = Array.isArray(dados.exercicios_concluidos)
+      ? dados.exercicios_concluidos
+      : [];
+    const pontuacaoAtual = typeof dados.pontuacao === 'number' ? dados.pontuacao : 0;
+
+    if (exerciciosConcluidos.includes(exercicioId)) {
+      return { jaConcluido: true, pontuacao: pontuacaoAtual };
+    }
+
+    const novaPontuacao = pontuacaoAtual + pontosGanhos;
+    transacao.update(ref, {
+      exercicios_concluidos: arrayUnion(exercicioId),
+      pontuacao: novaPontuacao,
+    });
+
+    return { jaConcluido: false, pontuacao: novaPontuacao };
   });
 }
 

@@ -4,7 +4,7 @@ import { BlocoConteudo } from "./bloco";
 export type Exercicio = {
   id?: string;
   nivelId: string;
-  topicoId?: string;
+  // topicoId?: string;
   titulo: string;
   ordem: number;
   pontosRecompensa: number;

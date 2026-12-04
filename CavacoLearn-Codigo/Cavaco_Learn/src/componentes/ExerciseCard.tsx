@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { Check, ChevronRight, Star } from 'lucide-react-native';
 import { Exercicio } from '../types';
 import { colors, radius, typography } from '../theme';
 
@@ -13,31 +14,41 @@ export default function ExerciseCard({
   concluido,
   aoAcessar,
 }: ExerciseCardProps) {
-  const ordem = exercicio.ordem || 1;
-
   return (
     <TouchableOpacity
-      style={estilos.linha}
+      style={estilos.cartao}
       onPress={aoAcessar}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={`Abrir exercício ${exercicio.ordem}: ${exercicio.titulo}`}
     >
       <View style={estilos.info}>
         <Text style={[estilos.titulo, concluido ? estilos.tituloConcluido : null]}>
-          Exercício {ordem}: {exercicio.titulo}
+          Exercício {exercicio.ordem}: {exercicio.titulo}
         </Text>
       </View>
 
-      <View style={estilos.capsulaPontos}>
-        <Text style={estilos.textoPontos}>+{exercicio.pontosRecompensa || 10}p</Text>
+      <View style={[estilos.statusBadge, concluido ? estilos.statusConcluido : null]}>
+        {concluido ? (
+          <Check size={14} color={colors.tagConcluido} />
+        ) : (
+          <Star size={14} color={colors.titulo} fill={colors.titulo} />
+        )}
+        <Text style={[estilos.textoStatus, concluido ? estilos.textoStatusConcluido : null]}>
+          {concluido ? 'CONCLUÍDO' : 'DISPONÍVEL'}
+        </Text>
       </View>
+      <View style={estilos.capsulaPontos}>
+        <Text style={estilos.textoPontos}>+{exercicio.pontosRecompensa}p</Text>
+      </View>
+      <ChevronRight size={18} color={colors.icons} />
     </TouchableOpacity>
   );
 }
 
 const estilos = StyleSheet.create({
-  linha: {
+  cartao: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     paddingVertical: 10,
     borderBottomWidth: 1,
@@ -45,6 +56,7 @@ const estilos = StyleSheet.create({
   },
   info: {
     flex: 1,
+    flexShrink: 1,
   },
   titulo: {
     color: colors.titulo,
@@ -52,6 +64,27 @@ const estilos = StyleSheet.create({
     fontSize: typography.fontSize.body,
   },
   tituloConcluido: {
+    color: colors.tagConcluido,
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.cards,
+    borderRadius: radius.pill,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  statusConcluido: {
+    borderColor: colors.tagConcluido,
+    borderWidth: 1,
+  },
+  textoStatus: {
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
+  },
+  textoStatusConcluido: {
     color: colors.tagConcluido,
   },
   capsulaPontos: {

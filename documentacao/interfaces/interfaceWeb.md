@@ -4,18 +4,24 @@
 *Descrição da interface e da identidade visual do painel administrativo: paleta de 
 cores, tipografia (fontes), componentes gráficos e diretrizes gerais de UI.*
 
-* A fim de poupar tempo, o painel web foi construído a partir de um conjunto de componentes reutilizáveis, regras visuais e padrões de estilo derivados
-da interface do aplicativo do aluno, adaptados às necessidades de gerenciamento de conteúdo.
+* O painel usa componentes reutilizáveis e padrões visuais derivados da interface do aplicativo do aluno, adaptados às necessidades de gerenciamento de conteúdo.
 
+As telas administrativas são rotas Web do mesmo projeto Expo/React Native do aplicativo, e não um sistema ou projeto independente. Esta documentação contém diretrizes de interface; os itens marcados como especificação não significam que já estejam implementados.
 
 ### Descrição geral
-O painel administrativo é o módulo web do CavacoLearn, acessado pelo navegador e destinado exclusivamente ao usuário administrador. Por meio dele, o administrador cadastra, visualiza, edita e exclui os conteúdos que serão exibidos no aplicativo (níveis, tópicos, exercícios, músicas, missões e usuários), define a ordem de apresentação dos itens de cada nível, sem necessidade de alterar o código-fonte do app.
+O painel administrativo é a experiência administrativa do CavacoLearn, acessada pelo navegador e destinada ao usuário administrador. Por meio dele, o administrador pode cadastrar, visualizar, editar e excluir níveis, tópicos, exercícios, músicas, missões e usuários, sem alterar o código-fonte do app. A ordenação de tópicos e exercícios é informada individualmente em seus formulários; a interface atual não oferece uma lista única para reordenar conjuntamente esses dois tipos.
 
-A identidade visual do painel mantém a mesma paleta de cores e a mesma tipografia do aplicativo. Porém, diferente do app, o painel não utiliza imagens decorativas, ilustrações, ícones nem indicadores de progresso, e concentra-se em formulários, listas e botões de ação.
+A identidade visual do painel mantém a paleta e a tipografia do aplicativo. A tela principal administrativa também apresenta o ícone de cavaquinho; as telas de gerenciamento concentram-se em formulários, listas e botões de ação.
 
-A tela de login apresenta campos para inserção do gmail e da senha, além do botão de entrada e do acesso ao cadastro. Após a autenticação, a tela Home funciona como ponto central de acesso às áreas de gerenciamento de Aulas, Missões, Usuários e Músicas. A área de Aulas possui uma segunda tela central, que dá acesso ao gerenciamento de Níveis, Tópicos e Exercícios.
+A autenticação é compartilhada com o aplicativo: o usuário entra com email e senha e, se seu perfil for administrativo, pode acessar o painel. A tela principal do painel apresenta acesso direto ao gerenciamento de Níveis, Tópicos, Exercícios, Músicas, Missões e Usuários.
 
-Todas as telas possuem uma estrutura comum: cabeçalho superior com o título "Área do Administrador", fundo preto e conteúdo centralizado. As telas de gerenciamento seguem um mesmo padrão: título, um formulário de cadastro no topo e, abaixo dele, a lista dos itens já cadastrados, cada um com os botões Editar e Excluir. Conteúdos que possuem blocos (tópicos, exercícios e músicas) são montados em um editor de blocos ordenados, que reflete a estrutura de renderização dinâmica usada pelo aplicativo.
+As telas administrativas usam cabeçalho com o título da tela, identificação do administrador, fundo escuro e conteúdo organizado em formulários e listagens. Nos registros, as ações disponíveis são Editar e Remover. Conteúdos de tópicos, exercícios e músicas podem usar o editor de blocos descrito na seção 13.7.
+
+### Estado da implementação
+
+Os formulários de tópico, exercício e música usam um editor que permite criar, editar e ordenar blocos de texto, enunciado, cifra e diagrama de acorde. Imagem, áudio, vídeo e link não podem ser criados pelo editor atual. Blocos de tipos já existentes fora dos editáveis são preservados nos registros, mas não podem ser alterados por esse editor.
+
+Os relacionamentos de tópicos e exercícios com níveis são selecionados em campos de seleção. O seletor de alvo da missão apresenta opções relacionadas ao tipo de missão. A escolha de relação não é feita por edição direta de mapa ou JSON.
 
 ### Diretrizes gerais de UI
 * Manter consistência visual com o aplicativo (paleta e tipografia) e entre as diferentes telas do painel;
@@ -24,13 +30,13 @@ Todas as telas possuem uma estrutura comum: cabeçalho superior com o título "�
   
 * Utilizar componentes reutilizáveis para manter a organização da interface;
   
-* Identificar claramente as ações que alteram dados e tornar as ações destrutivas (excluir, sair) visualmente distintas das demais;
+* Identificar claramente as ações que alteram dados e tornar a remoção visualmente distinta das demais;
   
 * Exigir confirmação antes de qualquer exclusão;
   
 * Dar retorno imediato a toda ação do administrador (sucesso, erro, carregamento);
   
-* Permitir a montagem de conteúdos com diferentes tipos de bloco (textos, imagens, áudios, vídeos, links), respeitando a ordem cadastrada;
+* Especificação: permitir a evolução para novos tipos de bloco, respeitando a ordem cadastrada; os tipos multimídia ainda não estão disponíveis no editor atual;
   
 * Manter a estrutura da interface compatível com a inclusão de novos tipos de bloco, sem reformulação das telas.
 
@@ -68,7 +74,7 @@ O painel é destinado ao administrador do sistema, que cadastra e mantém o cont
 
 ## 4. Identidade visual
 
-O visual escolhido é o mesmo do aplicativo: escuro, utilizando tons de verde como cor principal. No painel web, a identidade é transmitida apenas pela paleta e pela tipografia, pois o foco do painel é a leitura de listas e o preenchimento de formulários.
+O visual escolhido é o mesmo do aplicativo: escuro, utilizando tons de verde como cor principal. A paleta e a tipografia são compartilhadas; a tela principal administrativa também apresenta o ícone de cavaquinho.
 
 Evitamos:
 - imagens ou texturas de fundo;
@@ -125,7 +131,7 @@ A paleta é a mesma do aplicativo, porém os usos foram redefinidos para o conte
 | campoInput | #43483E | Fundo do campo de preenchimento |
 | placeholder | #7C926A | Texto dentro dos campos de input |
 | bordaInput | #596A4C | Traçado/bordas dos campos de input |
-| destructive | #531112 | Preenchimento dos botões destrutivos: Sair e Excluir |
+| destructive | #531112 | Preenchimento de ações destrutivas, como Remover |
 | destructiveBordas | #811F20 | Traçado/bordas dos botões destrutivos |
 | destructiveTexto | #C93032 | Texto dos botões destrutivos e das mensagens de erro |
 | icons | #A8C590 | Preenchimento/cor dos icons "voltar" |
@@ -150,7 +156,7 @@ A mesma fonte do aplicativo, utilizada em todos os textos do painel, por exemplo
 
 ## 8. Espaçamento
 
-No painel web, os valores foram ampliados para telas largas, com mouse e teclado. Os valores são em pixels CSS e são aplicados em rem (1rem = 16px), para respeitar o zoom e as preferências de fonte do navegador.
+Os valores abaixo são referências visuais para a versão Web. Como as telas são implementadas com React Native/Expo, não correspondem necessariamente a unidades CSS em `rem` no código.
 
 ```ts
 xs: 4,       // 0.25rem
@@ -164,7 +170,7 @@ huge: 56,    // 3.5rem
 section: 72  // 4.5rem
 ```
 
-### Aplicação no painel (valores iniciais, a calibrar durante a implementação):
+### Aplicação prevista no painel (valores de referência):
 
 - entre rótulo e campo: sm (8px);
 - entre campos de um formulário: lg (16px);
@@ -183,7 +189,7 @@ section: 72  // 4.5rem
 
 ## 9. Bordas e cantos
 
-Os componentes possuem cantos arredondados, seguindo a mesma lógica do aplicativo, mas com valores ajustados ao tamanho dos componentes na web, onde botões e campos têm 44px de altura e os cards são maiores:
+Os componentes possuem cantos arredondados, seguindo a mesma lógica do aplicativo. Os valores abaixo são referências de design, não garantias de dimensões CSS exatas:
 
 ```ts
 export const radius = {
@@ -196,10 +202,10 @@ export const radius = {
 ```
 
 ### Aplicação no painel:
-- sm: botões pequenos dentro de linhas de lista (Editar, Excluir);
+- sm: botões pequenos dentro de linhas de lista (Editar, Remover);
 - md: campos de texto longo (áreas de texto dos blocos);
 - lg: cards, blocos do editor e linhas de lista;
-- xl: janela de confirmação;
+- xl: referência para componentes de destaque; a confirmação de remoção atual é nativa e não usa esse raio personalizado;
 - pill: campos de uma linha e botões principais (Entrar, Cadastrar, Voltar, Salvar, Cancelar).
 
 ### Sombras e elevação
@@ -209,14 +215,13 @@ Para destaque e breve sensação de sombreamento e elevação, foram utilizados 
 
 ## 10. Ícones
 
-O painel web utiliza apenas um ícone, o botão "voltar". Além disso, toda ação e todo elemento de navegação são identificados por texto, o que também deixa o significado de cada botão explícito:
+As ações e os elementos de navegação do painel são identificados por texto. A tela principal também exibe o ícone de cavaquinho; o controle de retorno é apresentado no cabeçalho.
 
 Biblioteca escolhida: https://lucide.dev/icons
 
 Ícone escolhido para botão "voltar": https://lucide.dev/icons/arrow-big-left
 
-- Sair: botão de texto "Sair";
-- Excluir: botão de texto "Excluir" (no protótipo, o botão vermelho com "X" é substituído pelo texto);
+- Remover: botão de texto "Remover";
 - Mover itens: botões de texto "Subir" e "Descer";
 - Títulos: sem elementos de decoração ao lado do texto.
 
@@ -228,32 +233,28 @@ A única exceção são os controles nativos do navegador (como a seta de um cam
 
 Elementos interativos precisam possuir área de clique adequada e espaçamento suficiente para evitar cliques acidentais, especialmente:
 
-- botões Editar e Excluir de cada linha da lista, que ficam separados por espaçamento xl para reduzir o risco de excluir por engano;
-- botões Subir e Descer do editor de blocos e da ordenação de itens;
+- botões Editar e Remover de cada linha da lista;
+- botões Subir e Descer do editor de blocos;
 - botões de ação dos formulários (Cadastrar, Salvar, Cancelar, Voltar).
 
 ---
 
 ## 12. Navegação
-O painel, diferente do aplicativo, não possui barra de navegação persistente. A navegação é hierárquica, em dois níveis, a partir da Home:
+As telas administrativas não possuem barra de navegação persistente. A rota `painelAdm` apresenta os acessos às áreas de gerenciamento:
 
 ```ts
-Login
-  └── Home
-        ├── Aulas Registradas
-        │     ├── Níveis Registrados
-        │     ├── Tópicos Registrados
-        │     └── Exercícios Registrados
-        ├── Missões Registradas
-        ├── Usuários Registrados
-        └── Músicas Registradas
+Painel Administrativo
+  ├── Níveis
+  ├── Tópicos
+  ├── Exercícios
+  ├── Músicas
+  ├── Missões
+  └── Usuários
 ```
         
-- A Home e a tela central de Aulas funcionam como menus de botões centralizados.
-- Todas as telas internas possuem o botão Voltar, que retorna à tela anterior.
-- Na Home, no lugar do Voltar, fica o botão Sair, que encerra a sessão.
-- O título do cabeçalho é fixo ("Área do Administrador"); a localização do administrador é indicada pelo "subtítulo", um título da seção dentro da tela (por exemplo, "Nova Missão" e "Missões Cadastradas").
-- O botão Voltar fica no canto inferior direito nos menus (Home e Aulas) e ao lado do botão Cadastrar nas telas de gerenciamento.
+- O acesso ao painel ocorre após o login compartilhado com o aplicativo; usuários cujo perfil não tem tipo administrativo são redirecionados para a área do aluno.
+- O menu do painel oferece acesso direto às seis áreas, sem uma tela intermediária exclusiva para Aulas.
+- As telas administrativas usam cabeçalho com título da tela e identificação do administrador. O controle de retorno fica no cabeçalho; na página principal, retorna à área do aluno.
 
 ---
 
@@ -268,7 +269,7 @@ Preenchimento botoes, borda bordas, texto titulo, formato pill. Utilizado em men
 Versão reduzida do botão, formato sm, utilizada dentro das linhas das listas (Editar).
 
 ### 13.3 Botão destrutivo
-Preenchimento destructive, borda destructiveBordas, texto destructiveTexto. Utilizado em Sair e Excluir, e no botão de confirmação da janela de exclusão. É o único componente que utiliza o vermelho, para que o administrador reconheça imediatamente as ações irreversíveis.
+Preenchimento destructive, borda destructiveBordas, texto destructiveTexto. A ação de remoção é apresentada com confirmação nativa do React Native (`Alert.alert`), não em uma janela modal própria.
 
 ### 13.4 Campo de preenchimento
 
@@ -287,34 +288,31 @@ Fundo cards, borda bordas, formato lg. A faixa de título de seção usa o mesmo
 
 Cada item cadastrado é uma linha com:
 - à esquerda, a descrição do item (titulo) e uma informação secundária (subTitulo);
--  à direita, os botões Editar e Excluir.
+- as ações Editar e Remover, quando disponíveis.
 
 ```ts
-Completa 1 exercício diariamente.                  [ Editar ] [ Excluir ]
+Completa 1 exercício diariamente.                  [ Editar ] [ Remover ]
   Recompensa: 10 pontos.
 ```
 
 ### 13.7 Editor de blocos
 
-Usado em tópicos, exercícios e músicas. O conteúdo é uma lista de blocos ordenados, cada um exibido como um card com:
-- cabeçalho com a posição e o tipo do bloco (por exemplo, "Bloco 2 — Texto");
-- campos específicos do tipo;
-- botões Subir, Descer e Excluir bloco.
+O editor atual é usado em tópicos, exercícios e músicas. Cada bloco editável apresenta seu tipo, campos específicos e controles para subir, descer ou remover o bloco. A ordem mantida pelo editor é a ordem dos blocos no conteúdo.
 
-| Tipo | Campos |
+| Tipo disponível | Campos |
 | :--- | :--- |
-| **Título** | Texto do título |
 | **Texto** | Área de texto |
-| **Imagem** | Arquivo ou endereço da imagem; descrição alternativa |
-| **Áudio** | Arquivo ou endereço do áudio |
-| **Vídeo** | Arquivo ou endereço do vídeo |
-| **Link** | Texto exibido e endereço |
+| **Enunciado** | Área de texto |
+| **Cifra** | Conteúdo da cifra e acordes utilizados |
+| **Diagrama de acorde** | Nome do acorde e seletores opcionais para dedos e casas das quatro cordas |
 
-Ao final da lista, o administrador escolhe o tipo em um campo de seleção e usa o botão "Adicionar bloco". A lista de tipos deve ser montada a partir dos tipos suportados pelo sistema, de modo que novos tipos possam ser incluídos sem reformular a tela. A ordem dos blocos na tela é exatamente a ordem em que o aluno verá o conteúdo.
+O administrador escolhe um desses tipos em um seletor e usa o botão "Adicionar bloco". O editor valida os campos de cada bloco, mas permite salvar o conteúdo sem blocos. Tipos existentes fora dos quatro listados são preservados, porém não podem ser editados, reordenados ou removidos pelo editor.
 
-### 13.7 Janela de confirmação
+Imagem, áudio, vídeo, link e um tipo independente de título não estão disponíveis para criação pelo editor atual.
 
-Card com borda bordas, formato xl, centralizado sobre a tela escurecida. Contém uma pergunta, uma frase de apoio e dois botões: Excluir (destrutivo) e Cancelar.
+### 13.8 Confirmação de remoção
+
+As telas solicitam confirmação nativa antes de remover um registro. A confirmação atual não verifica se existem outros registros relacionados ao item.
 
 ---
 
@@ -322,25 +320,19 @@ Card com borda bordas, formato xl, centralizado sobre a tela escurecida. Contém
 
 ### 14.1 Login
 
-Cabeçalho "Área do Administrador" em cards. Abaixo, sobre fundo preto e centralizados:
-- campo Gmail do Adm;
-- campo Senha;
-- botão Entrar;
-- link de texto Cadastrar.
+O login é compartilhado com o aplicativo e utiliza email e senha do Firebase Authentication. Após a autenticação, o acesso às rotas administrativas depende do tipo do perfil do usuário.
 
-Credenciais inválidas, campos vazios e falhas de comunicação exibem mensagem abaixo dos campos, e o administrador permanece na tela.
+### 14.2 Cadastro de conta
 
-### 14.2 Cadastro
+O cadastro também é compartilhado com o aplicativo e solicita nome, email e senha. O fluxo cadastra uma conta de aluno; não é uma tela para criar administradores.
 
-Mesma estrutura da tela de login, em dimensões diferentes, com os campos Gmail, Senha e Confirmar senha, botão "Cadastrar" e botão "Voltar". Em caso de sucesso, o sistema retorna ao login com mensagem de confirmação.
+### 14.3 Painel Administrativo
 
-### 14.3 Home
+O cabeçalho identifica o painel e o usuário. A tela apresenta seis acessos diretos para Níveis, Tópicos, Exercícios, Músicas, Missões e Usuários. O retorno do cabeçalho direciona à área do aluno; não há um botão Sair dedicado nesta tela.
 
-Cabeçalho e quatro botões centralizados, em coluna: Aulas Registradas, Missões Registradas, Usuários Registrados e Músicas Registradas. O botão Sair (destrutivo) fica no canto inferior direito.
+### 14.4 Acesso às áreas de gerenciamento
 
-### 14.4 Aulas Registradas
-
-Três botões centralizados: Níveis Registrados, Tópicos Registrados e Exercícios Registrados. O botão Voltar fica no canto inferior direito.
+Não existe uma tela intermediária exclusiva de Aulas. Cada opção do painel abre diretamente sua tela administrativa correspondente.
 
 ---
 
@@ -397,7 +389,7 @@ Nenhuma alteração foi feita. Verifique sua conexão e tente novamente.
 
 - Sessão inválida: o administrador é direcionado para a tela de login.
 
-Exclusão com dependências:
+Exclusão com dependências (comportamento especificado, ainda não implementado):
 
 Quando o item possui itens associados (por exemplo, um nível com tópicos, um tópico com exercícios ou músicas e exercícios com registros de alunos), o sistema verifica as dependências antes de excluir e informa o motivo:
 
@@ -408,6 +400,7 @@ Ele possui tópicos ou exercícios associados.
 Remova ou mova esses itens antes de excluí-lo.
 ```
 
+Na implementação atual, a exclusão apresenta uma confirmação nativa, mas não verifica dependências antes de remover o documento. Essa validação permanece como comportamento desejado, não como comportamento disponível.
 
 
 

@@ -1,6 +1,7 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
+import { Check, ChevronRight, Star } from 'lucide-react-native';
 import { Topico } from '../types';
-import { colors, typography } from '../theme';
+import { colors, radius, typography } from '../theme';
 
 type TopicCardProps = {
   topico: Topico;
@@ -13,26 +14,38 @@ export default function TopicCard({
   concluido,
   aoAcessar,
 }: TopicCardProps) {
-  const ordem = topico.ordem || 1;
-
   return (
     <TouchableOpacity
-      style={estilos.linha}
+      style={estilos.cartao}
       onPress={aoAcessar}
       activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={`Abrir tópico ${topico.ordem}: ${topico.titulo}`}
     >
-      <Text style={[estilos.titulo, concluido ? estilos.tituloConcluido : null]}>
-        Tópico {ordem}: {topico.titulo}
-      </Text>
-      {concluido ? (
-        <Text style={estilos.marcadorConcluido}>✓</Text>
-      ) : null}
+      <View style={estilos.info}>
+        <Text style={[estilos.titulo, concluido ? estilos.tituloConcluido : null]}>
+          Tópico {topico.ordem}: {topico.titulo}
+        </Text>
+      </View>
+      <View style={estilos.indicadores}>
+        <View style={[estilos.statusBadge, concluido ? estilos.statusConcluido : null]}>
+          {concluido ? (
+            <Check size={14} color={colors.tagConcluido} />
+          ) : (
+            <Star size={14} color={colors.titulo} fill={colors.titulo} />
+          )}
+          <Text style={[estilos.textoStatus, concluido ? estilos.textoStatusConcluido : null]}>
+            {concluido ? 'CONCLUÍDO' : 'DISPONÍVEL'}
+          </Text>
+        </View>
+        <ChevronRight size={18} color={colors.icons} />
+      </View>
     </TouchableOpacity>
   );
 }
 
 const estilos = StyleSheet.create({
-  linha: {
+  cartao: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -40,19 +53,43 @@ const estilos = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.bordas,
   },
+  info: {
+    flex: 1,
+    flexShrink: 1,
+  },
+  indicadores: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    flexShrink: 0,
+  },
+  statusBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.botoes,
+    borderRadius: radius.pill,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
+  },
+  statusConcluido: {
+    borderColor: colors.tagConcluido,
+    borderWidth: 1,
+  },
+  textoStatus: {
+    color: colors.titulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.small,
+  },
+  textoStatusConcluido: {
+    color: colors.tagConcluido,
+  },
   titulo: {
     color: colors.titulo,
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.body,
-    flex: 1,
   },
   tituloConcluido: {
     color: colors.tagConcluido,
-  },
-  marcadorConcluido: {
-    color: colors.tagConcluido,
-    fontFamily: typography.fontFamily.primary,
-    fontSize: typography.fontSize.bodySmall,
-    marginLeft: 8,
   },
 });

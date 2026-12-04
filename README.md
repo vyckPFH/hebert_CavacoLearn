@@ -100,7 +100,7 @@ npx expo start #caso o celular de teste e a maquina com a aplicação estejam na
    ```
 # Stack atual
 
-- Expo SDK 58 com React Native 
+- Expo SDK 58 com React Native
 - TypeScript
 - Lucide React Native(Ícones)
 - Firebase (Firestore, Auth e SDK)

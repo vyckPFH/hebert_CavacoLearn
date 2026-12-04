@@ -1,16 +1,39 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { Cabecalho, MissionCard } from '../componentes';
+import { Button, Cabecalho, MissionCard } from '../componentes';
 import { getUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
 import { atualizarUsuario } from '../services/UsuarioService';
+import { listarMissoes } from '../services/missoes';
 import { Missao, Usuario } from '../types';
 import { mostrarAlerta } from '../utils/alerta';
 import { colors, radius, typography } from '../theme';
 
+function obterProgressoMissao(missao: Missao, usuario: Usuario | null): number {
+  let concluidos: string[];
+  switch (missao.tipo) {
+    case 'concluir_topico':
+      concluidos = usuario?.topicos_concluidos ?? [];
+      break;
+    case 'concluir_exercicio':
+      concluidos = usuario?.exercicios_concluidos ?? [];
+      break;
+    case 'desbloquear_musica':
+      concluidos = usuario?.musicas_desbloqueadas ?? [];
+      break;
+  }
+  return missao.alvoId
+    ? Number(concluidos.includes(missao.alvoId))
+    : concluidos.length;
+}
+
 export default function TelaMissoes() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
+  const [missoes, setMissoes] = useState<Missao[]>([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState(false);
   const [carregandoId, setCarregandoId] = useState<string | null>(null);
+  const [recarregar, setRecarregar] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -20,41 +43,43 @@ export default function TelaMissoes() {
         return;
       }
       setUsuario({ ...usuarioAtual });
-    }, [])
+
+      let ativo = true;
+      setCarregando(true);
+      setErro(false);
+      setMissoes([]);
+
+      listarMissoes()
+        .then((lista) => {
+          if (ativo) setMissoes(lista);
+        })
+        .catch((erroConsulta) => {
+          console.error('Erro ao carregar missões:', erroConsulta);
+          if (ativo) setErro(true);
+        })
+        .finally(() => {
+          if (ativo) setCarregando(false);
+        });
+
+      return () => {
+        ativo = false;
+      };
+    }, [recarregar])
   );
 
-  const nomeExibicao = usuario?.nome || 'Nick';
+  const nomeExibicao = usuario?.nome ?? '';
 
-  const missoes: (Missao & { meta: number })[] = [
-    {
-      id: 'm1',
-      titulo: 'Primeiros Acordes',
-      descricao: 'Conclua suas primeiras 2 aulas teóricas de cavaco.',
-      pontosRecompensa: 25,
-      tipo: 'concluir_topico',
-      meta: 2,
-    },
-    {
-      id: 'm2',
-      titulo: 'Dedicação Prática',
-      descricao: 'Realize 2 exercícios avaliativos práticos.',
-      pontosRecompensa: 30,
-      tipo: 'concluir_exercicio',
-      meta: 2,
-    },
-  ];
-
-  async function resgatar(m: Missao) {
-    if (!usuario || !usuario.id || !m.id) return;
-    if (usuario.missoes_concluidas?.includes(m.id)) {
+  async function resgatar(missao: Missao) {
+    if (!usuario?.id || !missao.id) return;
+    if (usuario.missoes_concluidas?.includes(missao.id)) {
       mostrarAlerta('Atenção', 'Você já resgatou esta missão.');
       return;
     }
 
-    setCarregandoId(m.id);
+    setCarregandoId(missao.id);
     try {
-      const novasMissoes = [...(usuario.missoes_concluidas || []), m.id];
-      const novaPontuacao = (usuario.pontuacao || 0) + m.pontosRecompensa;
+      const novasMissoes = [...(usuario.missoes_concluidas || []), missao.id];
+      const novaPontuacao = usuario.pontuacao + missao.pontosRecompensa;
 
       await atualizarUsuario(usuario.id, {
         missoes_concluidas: novasMissoes,
@@ -69,8 +94,9 @@ export default function TelaMissoes() {
       setUsuario(atualizado);
       setUsuarioLogadoLocal(atualizado);
 
-      mostrarAlerta('Parabéns!', `Você resgatou +${m.pontosRecompensa} pontos!`);
+      mostrarAlerta('Parabéns!', `Você resgatou +${missao.pontosRecompensa} pontos!`);
     } catch (erro) {
+      console.error('Erro ao resgatar missão:', erro);
       mostrarAlerta('Erro', 'Não foi possível resgatar seus pontos.');
     } finally {
       setCarregandoId(null);
@@ -85,34 +111,47 @@ export default function TelaMissoes() {
       />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>
-        {/* Painel Flutuante de Missões (#3D4933) */}
         <View style={estilos.painelMissoes}>
           <Text style={estilos.tituloSecao}>Missões</Text>
 
-          {missoes.map((m) => {
-            let progresso = 0;
-            if (m.tipo === 'concluir_topico') {
-              progresso = usuario?.topicos_concluidos?.length || 0;
-            } else if (m.tipo === 'concluir_exercicio') {
-              progresso = usuario?.exercicios_concluidos?.length || 0;
-            }
-
-            const pronta = progresso >= m.meta;
-            const resgatada = Boolean(usuario?.missoes_concluidas?.includes(m.id || ''));
-
-            return (
-              <MissionCard
-                key={m.id}
-                missao={m}
-                progressoAtual={progresso}
-                totalNecessario={m.meta}
-                concluida={pronta}
-                resgatada={resgatada}
-                aoResgatar={() => resgatar(m)}
-                carregandoResgate={carregandoId === m.id}
+          {carregando ? (
+            <View style={estilos.estado}>
+              <ActivityIndicator size="large" color={colors.titulo} />
+              <Text style={estilos.textoEstado}>Carregando missões...</Text>
+            </View>
+          ) : erro ? (
+            <View style={estilos.estado}>
+              <Text style={estilos.textoEstado}>
+                Não foi possível carregar as missões. Verifique sua conexão e tente novamente.
+              </Text>
+              <Button
+                texto="TENTAR NOVAMENTE"
+                tipo="secundario"
+                aoClicar={() => setRecarregar((valor) => valor + 1)}
               />
-            );
-          })}
+            </View>
+          ) : missoes.length === 0 ? (
+            <Text style={estilos.textoEstado}>Nenhuma missão cadastrada no momento.</Text>
+          ) : (
+            missoes.map((missao) => {
+              const progresso = obterProgressoMissao(missao, usuario);
+              const pronta = progresso >= missao.meta;
+              const resgatada = Boolean(
+                missao.id && usuario?.missoes_concluidas?.includes(missao.id)
+              );
+
+              return (
+                <MissionCard
+                  key={missao.id ?? missao.titulo}
+                  missao={missao}
+                  concluida={pronta}
+                  resgatada={resgatada}
+                  aoResgatar={() => void resgatar(missao)}
+                  carregandoResgate={carregandoId === missao.id}
+                />
+              );
+            })
+          )}
         </View>
       </ScrollView>
     </View>
@@ -135,16 +174,26 @@ const estilos = StyleSheet.create({
   painelMissoes: {
     backgroundColor: colors.cards,
     borderRadius: radius.lg,
-    borderWidth: 2,
-    borderColor: colors.cards,
+    borderWidth: 1,
+    borderColor: colors.bordas,
     padding: 20,
     width: '100%',
-    minHeight: 340,
   },
   tituloSecao: {
     color: colors.textoDestaque,
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.subheading,
     marginBottom: 14,
+  },
+  estado: {
+    alignItems: 'center',
+    paddingVertical: 20,
+  },
+  textoEstado: {
+    color: colors.subTitulo,
+    fontFamily: typography.fontFamily.primary,
+    fontSize: typography.fontSize.bodySmall,
+    textAlign: 'center',
+    paddingVertical: 12,
   },
 });

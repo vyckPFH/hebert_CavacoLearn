@@ -3,13 +3,11 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Cabecalho, CavaquinhoIcone } from '../componentes';
 import { getUsuarioLogado } from '../services/SessaoService';
-import { listarNiveis } from '../services/niveis';
 import { Usuario } from '../types';
 import { colors, radius, typography } from '../theme';
 
 export default function TelaInicio() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
-
   useFocusEffect(
     useCallback(() => {
       const usuarioAtual = getUsuarioLogado();
@@ -21,21 +19,8 @@ export default function TelaInicio() {
     }, [])
   );
 
-  async function abrirNiveis() {
-    try {
-      const niveis = await listarNiveis();
-      if (niveis.length > 0 && niveis[0].id) {
-        router.push('/nivel/' + niveis[0].id);
-        return;
-      }
-    } catch {
-      // Fallback para o nível inicial caso não haja conexão
-    }
-    router.push('/nivel/nivel_1');
-  }
-
-  const nomeExibicao = usuario?.nome || 'Nick';
-  const pontuacao = usuario?.pontuacao || 0;
+  const nomeExibicao = usuario?.nome ?? '';
+  const pontuacao = usuario?.pontuacao ?? 0;
 
   return (
     <View style={estilos.tela}>
@@ -54,7 +39,7 @@ export default function TelaInicio() {
           <View style={estilos.gradeBotoes}>
             <TouchableOpacity
               style={estilos.botaoHub}
-              onPress={abrirNiveis}
+              onPress={() => router.push('/niveis')}
               activeOpacity={0.7}
             >
               <Text style={estilos.textoBotao}>Níveis</Text>
@@ -91,6 +76,16 @@ export default function TelaInicio() {
           <Text style={estilos.rotuloPontuacao}>Pontuação Atual:</Text>
           <Text style={estilos.valorPontuacao}>{pontuacao}</Text>
         </View>
+
+        {usuario?.tipo === 'adm' && (
+          <TouchableOpacity
+            style={estilos.botaoAdministrador}
+            onPress={() => router.push('/painelAdm')}
+            activeOpacity={0.7}
+          >
+            <Text style={estilos.textoBotao}>Modo administrador</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </View>
   );
@@ -183,9 +178,19 @@ const estilos = StyleSheet.create({
     paddingHorizontal: 4,
   },
 
+  botaoAdministrador: {
+    width: '82%',
+    height: 44,
+    backgroundColor: colors.botoes,
+    borderWidth: 2,
+    borderColor: colors.cards,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
   textoBotao: {
     color: colors.titulo,
-
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.button,
 

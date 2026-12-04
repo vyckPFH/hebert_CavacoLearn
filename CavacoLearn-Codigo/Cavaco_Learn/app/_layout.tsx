@@ -37,6 +37,14 @@ export default function Layout() {
       <Stack.Screen name="index" options={{ title: 'Login' }} />
       <Stack.Screen name="cadastro" options={{ title: 'Cadastro' }} />
       <Stack.Screen name="inicio" options={{ title: 'Início' }} />
+      <Stack.Screen name="painelAdm" options={{ title: 'Painel Administrativo' }} />
+      <Stack.Screen name="admin/niveis" options={{ title: 'Gerenciar níveis' }} />
+      <Stack.Screen name="admin/topicos" options={{ title: 'Gerenciar tópicos' }} />
+      <Stack.Screen name="admin/exercicios" options={{ title: 'Gerenciar exercícios' }} />
+      <Stack.Screen name="admin/musicas" options={{ title: 'Gerenciar músicas' }} />
+      <Stack.Screen name="admin/missoes" options={{ title: 'Gerenciar missões' }} />
+      <Stack.Screen name="admin/usuarios" options={{ title: 'Gerenciar usuários' }} />
+      <Stack.Screen name="niveis" options={{ title: 'Níveis' }} />
       <Stack.Screen name="nivel/[id]" options={{ title: 'Aulas' }} />
       <Stack.Screen name="conteudo/[tipo]/[id]" options={{ title: 'Conteúdo' }} />
       <Stack.Screen name="missoes" options={{ title: 'Missões' }} />

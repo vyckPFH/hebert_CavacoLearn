@@ -1,7 +1,7 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCallback, useState } from 'react';
 import { router, useFocusEffect } from 'expo-router';
-import { Cabecalho, MusicCard } from '../componentes';
+import { Button, Cabecalho, MusicCard } from '../componentes';
 import { listarMusicas } from '../services/musicas';
 import { getUsuarioLogado } from '../services/SessaoService';
 import { Musica, Usuario } from '../types';
@@ -11,6 +11,8 @@ export default function TelaMusicas() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
   const [musicas, setMusicas] = useState<Musica[]>([]);
   const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState(false);
+  const [recarregar, setRecarregar] = useState(0);
 
   useFocusEffect(
     useCallback(() => {
@@ -20,14 +22,18 @@ export default function TelaMusicas() {
         return;
       }
       setUsuario({ ...usuarioAtual });
-
       let ativo = true;
       setCarregando(true);
+      setErro(false);
+      setMusicas([]);
       listarMusicas()
         .then((lista) => {
           if (ativo) setMusicas(lista);
         })
-        .catch(console.error)
+        .catch((erroConsulta) => {
+          console.error('Erro ao carregar músicas:', erroConsulta);
+          if (ativo) setErro(true);
+        })
         .finally(() => {
           if (ativo) setCarregando(false);
         });
@@ -35,11 +41,11 @@ export default function TelaMusicas() {
       return () => {
         ativo = false;
       };
-    }, [])
+    }, [recarregar])
   );
 
-  const pontos = usuario?.pontuacao || 0;
-  const nomeExibicao = usuario?.nome || 'Nick';
+  const pontos = usuario?.pontuacao ?? 0;
+  const nomeExibicao = usuario?.nome ?? '';
 
   return (
     <View style={estilos.tela}>
@@ -49,23 +55,35 @@ export default function TelaMusicas() {
       />
 
       <ScrollView contentContainerStyle={estilos.conteudo}>
-        {/* Painel Flutuante de Músicas conforme imagem 1 (#3D4933) */}
         <View style={estilos.painelMusicas}>
           {carregando ? (
-            <Text style={estilos.textoVazio}>Carregando repertório...</Text>
+            <View style={estilos.estado}>
+              <ActivityIndicator size="large" color={colors.titulo} />
+              <Text style={estilos.textoVazio}>Carregando repertório...</Text>
+            </View>
+          ) : erro ? (
+            <View style={estilos.estado}>
+              <Text style={estilos.textoVazio}>
+                Não foi possível carregar as músicas. Verifique sua conexão e tente novamente.
+              </Text>
+              <Button
+                texto="TENTAR NOVAMENTE"
+                tipo="secundario"
+                aoClicar={() => setRecarregar((valor) => valor + 1)}
+              />
+            </View>
           ) : musicas.length === 0 ? (
             <Text style={estilos.textoVazio}>Nenhuma música cadastrada no momento.</Text>
           ) : (
             musicas.map((m) => {
               const liberada =
-                pontos >= (m.pontuacaoDesbloqueio || 0) ||
+                pontos >= (m.pontuacaoDesbloqueio ?? 0) ||
                 Boolean(m.id && usuario?.musicas_desbloqueadas?.includes(m.id));
               return (
                 <MusicCard
                   key={m.id}
                   musica={m}
                   desbloqueada={liberada}
-                  pontosUsuario={pontos}
                   aoAcessar={() => {
                     if (m.id) {
                       router.push('/conteudo/musica/' + m.id);
@@ -101,7 +119,6 @@ const estilos = StyleSheet.create({
     borderColor: colors.cards,
     padding: 20,
     width: '100%',
-    minHeight: 340,
   },
   textoVazio: {
     color: colors.subTitulo,
@@ -110,5 +127,9 @@ const estilos = StyleSheet.create({
     fontStyle: 'italic',
     paddingVertical: 12,
     textAlign: 'center',
+  },
+  estado: {
+    alignItems: 'center',
+    paddingVertical: 20,
   },
 });

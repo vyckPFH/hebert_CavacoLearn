@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { Cabecalho, ContentRenderer, Button } from '../componentes';
 import { getUsuarioLogado, setUsuarioLogadoLocal } from '../services/SessaoService';
-import { atualizarUsuario } from '../services/UsuarioService';
+import { atualizarUsuario, concluirExercicio } from '../services/UsuarioService';
 import { buscarTopico } from '../services/topicos';
 import { buscarExercicio } from '../services/exercicios';
 import { buscarMusica } from '../services/musicas';
@@ -54,7 +54,6 @@ export default function TelaConteudo() {
                 id: topico.id || id,
                 titulo: topico.titulo,
                 blocos: topico.blocos,
-                conteudo: topico.conteudo,
               });
             }
           } else if (tipoNormalizado === 'exercicio') {
@@ -73,7 +72,7 @@ export default function TelaConteudo() {
               // RN015: Controle de Acesso às Músicas
               const pontos = usuarioSeguro.pontuacao || 0;
               const desbloqueada =
-                pontos >= (musica.pontuacaoDesbloqueio || 0) ||
+                pontos >= (musica.pontuacaoDesbloqueio ?? 0) ||
                 Boolean(musica.id && usuarioSeguro.musicas_desbloqueadas?.includes(musica.id));
               if (!desbloqueada) {
                 mostrarAlerta('Música bloqueada', 'Acumule mais pontos nas missões para desbloquear esta música.');
@@ -86,8 +85,6 @@ export default function TelaConteudo() {
                 blocos:
                   musica.blocos && musica.blocos.length > 0
                     ? musica.blocos
-                    : musica.cifra
-                    ? [{ ordem: 1, tipo: 'cifra', configuracao: { conteudoCifra: musica.cifra } }]
                     : [],
               });
             }
@@ -120,31 +117,57 @@ export default function TelaConteudo() {
       return;
     }
 
-    if (jaConcluido) {
+    if (jaConcluido && tipoNormalizado !== 'exercicio') {
       router.back();
       return;
     }
 
     setSalvando(true);
     try {
-      const novosDados: Partial<Usuario> = {};
-
       if (tipoNormalizado === 'topico') {
-        const atualizados = [...(usuario.topicos_concluidos || []), itemId];
-        novosDados.topicos_concluidos = atualizados;
-        usuario.topicos_concluidos = atualizados;
+        const topicosConcluidos = [...(usuario.topicos_concluidos || []), itemId];
+        await atualizarUsuario(usuario.id, { topicos_concluidos: topicosConcluidos });
+        const atualizado = { ...usuario, topicos_concluidos: topicosConcluidos };
+        setUsuario(atualizado);
+        setUsuarioLogadoLocal(atualizado);
       } else if (tipoNormalizado === 'exercicio') {
-        // RN008 e RN009: Registrar conclusão do exercício individualmente
-        // RN010: A pontuação somente é incrementada após o resgate da missão concluída
-        const atualizados = [...(usuario.exercicios_concluidos || []), itemId];
-        novosDados.exercicios_concluidos = atualizados;
-        usuario.exercicios_concluidos = atualizados;
+        if (
+          typeof item.pontosRecompensa !== 'number' ||
+          !Number.isInteger(item.pontosRecompensa) ||
+          item.pontosRecompensa < 0
+        ) {
+          mostrarAlerta('Pontuação indisponível', 'Este exercício não possui uma pontuação válida configurada.');
+          return;
+        }
+
+        const resultado = await concluirExercicio(
+          usuario.id,
+          itemId,
+          item.pontosRecompensa
+        );
+        const atualizado = {
+          ...usuario,
+          exercicios_concluidos: [...new Set([...(usuario.exercicios_concluidos || []), itemId])],
+          pontuacao: resultado.pontuacao,
+        };
+        setUsuario(atualizado);
+        setUsuarioLogadoLocal(atualizado);
+
+        if (resultado.jaConcluido) {
+          mostrarAlerta('Exercício já concluído', 'A pontuação deste exercício já foi contabilizada.');
+          router.back();
+          return;
+        }
+
+        mostrarAlerta(
+          'Parabéns!',
+          `Você concluiu: ${item.titulo} e ganhou +${item.pontosRecompensa} pontos!`
+        );
+        router.back();
+        return;
       }
 
-      await atualizarUsuario(usuario.id, novosDados);
-      setUsuarioLogadoLocal(usuario);
-
-      mostrarAlerta('Parabéns!', `Você concluiu: ${item.titulo}! Confira as Missões para resgatar sua recompensa.`);
+      mostrarAlerta('Parabéns!', `Você concluiu: ${item.titulo}!`);
       router.back();
     } catch (erro) {
       mostrarAlerta('Erro', 'Não foi possível salvar seu progresso.');
@@ -188,10 +211,11 @@ export default function TelaConteudo() {
           </View>
         ) : (
           <>
-            {tipoNormalizado === 'exercicio' ? (
+            {tipoNormalizado === 'exercicio' &&
+            typeof item.pontosRecompensa === 'number' ? (
               <View style={estilos.bannerExercicio}>
                 <Text style={estilos.textoRecompensa}>
-                  ⭐ RECOMPENSA: +{item.pontosRecompensa || 10} PONTOS (via Missões)
+                  ⭐ AO CONCLUIR: +{item.pontosRecompensa} PONTOS
                 </Text>
               </View>
             ) : null}
