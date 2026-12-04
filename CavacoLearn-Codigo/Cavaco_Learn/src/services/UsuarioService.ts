@@ -2,7 +2,7 @@ import { collection, doc, getDoc, getDocs, query, where, setDoc, updateDoc, dele
 import { deleteUser } from 'firebase/auth';
 import { db, auth } from './firebase';
 import { Usuario } from '../types';
-import { arrayUnion, increment, onSnapshot} from "firebase/firestore";
+import { arrayUnion, increment, onSnapshot, runTransaction } from "firebase/firestore";
 import { Usuario as UsuarioPerfil } from "../types";
 
 const COLECAO = 'usuarios';
@@ -158,12 +158,36 @@ export async function concluirTopico(
 export async function concluirExercicio(
   userId: string,
   exercicioId: string,
-  pontosGanhos: number = 20
-): Promise<void> {
+  pontosGanhos: number
+): Promise<{ jaConcluido: boolean; pontuacao: number }> {
+  if (!Number.isInteger(pontosGanhos) || pontosGanhos < 0) {
+    throw new Error('A pontuação do exercício deve ser um inteiro não negativo.');
+  }
+
   const ref = doc(db, COLECAO, userId);
-  await updateDoc(ref, {
-    exercicios_concluidos: arrayUnion(exercicioId),
-    pontuacao: increment(pontosGanhos),
+  return runTransaction(db, async (transacao) => {
+    const snapshot = await transacao.get(ref);
+    if (!snapshot.exists()) {
+      throw new Error('Perfil do usuário não encontrado.');
+    }
+
+    const dados = snapshot.data();
+    const exerciciosConcluidos: string[] = Array.isArray(dados.exercicios_concluidos)
+      ? dados.exercicios_concluidos
+      : [];
+    const pontuacaoAtual = typeof dados.pontuacao === 'number' ? dados.pontuacao : 0;
+
+    if (exerciciosConcluidos.includes(exercicioId)) {
+      return { jaConcluido: true, pontuacao: pontuacaoAtual };
+    }
+
+    const novaPontuacao = pontuacaoAtual + pontosGanhos;
+    transacao.update(ref, {
+      exercicios_concluidos: arrayUnion(exercicioId),
+      pontuacao: novaPontuacao,
+    });
+
+    return { jaConcluido: false, pontuacao: novaPontuacao };
   });
 }
 

@@ -355,7 +355,7 @@ Entre as operações gerais estão:
 - Resgate de missões.
 - Desbloqueio de músicas.
 
-As operações de conclusão de tópicos e exercícios possuem valores padrão de pontuação definidos no serviço.
+Os pontos de um exercício são definidos no próprio exercício e creditados uma única vez na primeira conclusão, usando o registro de exercícios concluídos. As recompensas de missões são creditadas após o resgate.
 
 ### 9.3. Fluxo de dados do painel Web
 

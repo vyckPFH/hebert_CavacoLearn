@@ -11,7 +11,7 @@
 | RN007 | Conteúdo Obrigatório | Todo tópico, exercício e música deve ter um conteúdo associado. |
 | RN008 | Registro de Conclusão | A conclusão de tópicos e exercícios deve ser registrada individualmente para cada usuário. |
 | RN009 | Atualização do Progresso | O progresso do usuário deve ser atualizado sempre que um tópico ou exercício for concluído. |
-| RN010 | Pontuação | A pontuação do usuário somente poderá ser incrementada após o resgate da recompensa de uma missão concluída. |
+| RN010 | Pontuação | Ao concluir um exercício pela primeira vez, o usuário recebe uma única vez os pontos configurados para ele. As recompensas de missões são adicionadas somente após o resgate. |
 | RN011 | Conclusão de Missões | A conclusão das missões deve ser identificada pelo aplicativo a partir das ações realizadas pelo usuário. |
 | RN012 | Resgate de Pontos | Os pontos de uma missão poderão somente ser resgatados após sua conclusão. |
 | RN013 | Resgate Único | Os pontos de uma mesma missão podem ser resgatados uma única vez por usuário. |
