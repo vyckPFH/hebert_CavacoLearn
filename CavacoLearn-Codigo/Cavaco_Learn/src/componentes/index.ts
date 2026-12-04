@@ -9,3 +9,4 @@ export { default as MissionCard } from './MissionCard';
 export { default as BottomNavigation } from './BottomNavigation';
 export { default as ContentRenderer } from './ContentRenderer';
 export { default as CavaquinhoIcone } from './CavaquinhoIcone';
+export { default as IconeNivel, OPCOES_ICONE_NIVEL } from './IconeNivel';

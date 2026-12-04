@@ -230,6 +230,8 @@ Para extração dos ícones foi utilizada uma única biblioteca.
 
 Biblioteca escolhida: https://lucide.dev/icons
 
+Os níveis podem ter um ícone opcional selecionado entre as opções suportadas pelo aplicativo (música, livro, aprendizado ou destaque). O ícone aparece no card do nível. Também é possível definir uma cor hexadecimal opcional, aplicada somente como destaque na borda e no ícone ou indicador de cor do card. Sem ícone ou cor definidos, são usadas as cores padrão do tema. A cor personalizada deve seguir o formato `#RRGGBB`.
+
 Ícones escolhidos para elementos principais:
 
 - Botão voltar: https://lucide.dev/icons/arrow-big-left

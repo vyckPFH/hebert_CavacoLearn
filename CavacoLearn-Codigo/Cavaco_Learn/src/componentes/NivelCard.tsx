@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View, TouchableOpacity } from 'react-native';
 import { Check, ChevronRight, Star } from 'lucide-react-native';
+import IconeNivel, { OPCOES_ICONE_NIVEL } from './IconeNivel';
 import { Nivel } from '../types';
 import { colors, radius, typography } from '../theme';
+import { ehCorHexadecimal } from '../utils/cores';
 
 type NivelCardProps = {
   nivel: Nivel;
@@ -19,10 +21,14 @@ export default function NivelCard({
   const totalConteudos = total ?? 0;
   const temProgresso = totalConteudos > 0;
   const nivelConcluido = temProgresso && concluidos >= totalConteudos;
+  const corNivel = nivel.cor && ehCorHexadecimal(nivel.cor) ? nivel.cor : undefined;
+  const iconeNivel = OPCOES_ICONE_NIVEL.some((opcao) => opcao.valor === nivel.icone)
+    ? nivel.icone
+    : undefined;
 
   return (
     <TouchableOpacity
-      style={estilos.cartao}
+      style={[estilos.cartao, corNivel ? { borderColor: corNivel } : null]}
       onPress={aoAcessar}
       activeOpacity={0.8}
       accessibilityRole="button"
@@ -47,7 +53,23 @@ export default function NivelCard({
         </View>
       </View>
 
-      <Text style={estilos.titulo}>{nivel.titulo}</Text>
+      <View style={estilos.linhaTitulo}>
+        {iconeNivel || corNivel ? (
+          <View
+            style={[
+              estilos.iconeNivel,
+              corNivel ? { borderColor: corNivel } : null,
+            ]}
+          >
+            {iconeNivel ? (
+              <IconeNivel nome={iconeNivel} cor={corNivel ?? colors.icons} />
+            ) : (
+              <View style={[estilos.indicadorCor, { backgroundColor: corNivel }]} />
+            )}
+          </View>
+        ) : null}
+        <Text style={estilos.titulo}>{nivel.titulo}</Text>
+      </View>
 
       {nivel.descricao ? (
         <Text style={estilos.descricao}>{nivel.descricao}</Text>
@@ -123,6 +145,27 @@ const estilos = StyleSheet.create({
     fontSize: typography.fontSize.caption,
     lineHeight: 18,
     marginBottom: 10,
+  },
+  linhaTitulo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+    marginBottom: 4,
+  },
+  iconeNivel: {
+    width: 34,
+    height: 34,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    borderColor: colors.bordas,
+    borderRadius: radius.pill,
+    backgroundColor: colors.botoes,
+  },
+  indicadorCor: {
+    width: 12,
+    height: 12,
+    borderRadius: radius.pill,
   },
   rodapeCartao: {
     flexDirection: 'row',

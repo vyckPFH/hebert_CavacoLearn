@@ -1,11 +1,20 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text } from 'react-native';
-import { Button, Input } from '../../componentes';
+import { ActivityIndicator, Alert, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Button, IconeNivel, Input, OPCOES_ICONE_NIVEL } from '../../componentes';
 import { adicionarNivel, atualizarNivel, listarNiveis, removerNivel } from '../../services/niveis';
 import { Nivel } from '../../types';
 import { colors } from '../../theme';
 import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
+import { ehCorHexadecimal } from '../../utils/cores';
+
+const CORES_NIVEL = [
+  { rotulo: 'Verde escuro', valor: colors.logo },
+  { rotulo: 'Verde claro', valor: colors.titulo },
+  { rotulo: 'Verde médio', valor: colors.subTitulo },
+  { rotulo: 'Destaque', valor: colors.textoDestaque },
+  { rotulo: 'Concluído', valor: colors.tagConcluido },
+];
 
 export default function TelaAdminNiveis() {
   const usuario = useAdminGuard();
@@ -60,14 +69,18 @@ export default function TelaAdminNiveis() {
       Alert.alert('Campo inválido', 'A ordem deve ser um inteiro maior que zero.');
       return;
     }
+    if (cor.trim() && !ehCorHexadecimal(cor)) {
+      Alert.alert('Cor inválida', 'Informe uma cor hexadecimal no formato #RRGGBB.');
+      return;
+    }
     try {
       const dados: Omit<Nivel, 'id'> = {
         titulo: titulo.trim(),
         descricao: descricao.trim(),
         ordem: ordemNumero,
+        icone: icone || '',
+        cor: cor.trim(),
       };
-      if (icone.trim()) dados.icone = icone.trim();
-      if (cor.trim()) dados.cor = cor.trim();
       if (editando) await atualizarNivel(editando, dados);
       else await adicionarNivel(dados);
       limparFormulario();
@@ -87,8 +100,70 @@ export default function TelaAdminNiveis() {
         <Input rotulo="Título" valor={titulo} aoMudar={setTitulo} placeholder="Ex.: Ritmos básicos" />
         <Input rotulo="Descrição" valor={descricao} aoMudar={setDescricao} placeholder="Descrição do nível" />
         <Input rotulo="Ordem" valor={ordem} aoMudar={setOrdem} placeholder="1" />
-        <Input rotulo="Ícone (opcional)" valor={icone} aoMudar={setIcone} placeholder="Nome do ícone" />
-        <Input rotulo="Cor (opcional)" valor={cor} aoMudar={setCor} placeholder="#5D6B3F" />
+        <Text style={estilosAdmin.rotulo}>Ícone (opcional)</Text>
+        <View style={estilosAdmin.opcoes}>
+          <TouchableOpacity
+            style={[estilosAdmin.opcao, estilosSeletores.opcao, !icone && estilosAdmin.opcaoAtiva]}
+            onPress={() => setIcone('')}
+            accessibilityRole="button"
+            accessibilityState={{ selected: !icone }}
+          >
+            <Text style={estilosAdmin.textoOpcao}>Nenhum</Text>
+          </TouchableOpacity>
+          {OPCOES_ICONE_NIVEL.map((opcao) => (
+            <TouchableOpacity
+              key={opcao.valor}
+              style={[
+                estilosAdmin.opcao,
+                estilosSeletores.opcao,
+                icone === opcao.valor && estilosAdmin.opcaoAtiva,
+              ]}
+              onPress={() => setIcone(opcao.valor)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: icone === opcao.valor }}
+            >
+              <IconeNivel nome={opcao.valor} tamanho={16} />
+              <Text style={estilosAdmin.textoOpcao}>{opcao.rotulo}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <Text style={estilosAdmin.rotulo}>Cor de destaque (opcional)</Text>
+        <View style={estilosAdmin.opcoes}>
+          <TouchableOpacity
+            style={[estilosAdmin.opcao, estilosSeletores.opcao, !cor && estilosAdmin.opcaoAtiva]}
+            onPress={() => setCor('')}
+            accessibilityRole="button"
+            accessibilityState={{ selected: !cor }}
+          >
+            <Text style={estilosAdmin.textoOpcao}>Padrão</Text>
+          </TouchableOpacity>
+          {CORES_NIVEL.map((opcao) => (
+            <TouchableOpacity
+              key={opcao.valor}
+              style={[
+                estilosAdmin.opcao,
+                estilosSeletores.opcao,
+                cor.toUpperCase() === opcao.valor.toUpperCase() && estilosAdmin.opcaoAtiva,
+              ]}
+              onPress={() => setCor(opcao.valor)}
+              accessibilityRole="button"
+              accessibilityLabel={`Usar cor ${opcao.rotulo}`}
+              accessibilityState={{ selected: cor.toUpperCase() === opcao.valor.toUpperCase() }}
+            >
+              <View
+                style={[estilosSeletores.amostraCor, { backgroundColor: opcao.valor }]}
+              />
+              <Text style={estilosAdmin.textoOpcao}>{opcao.rotulo}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <Input
+          rotulo="Cor personalizada em hexadecimal"
+          valor={cor}
+          aoMudar={setCor}
+          placeholder="#A8C590"
+          erro={cor && !ehCorHexadecimal(cor) ? 'Use o formato #RRGGBB.' : undefined}
+        />
         <Button texto={editando ? 'SALVAR ALTERAÇÕES' : 'CADASTRAR NÍVEL'} aoClicar={() => void salvar()} />
         {editando ? <Button texto="CANCELAR EDIÇÃO" tipo="secundario" aoClicar={limparFormulario} /> : null}
 
@@ -113,7 +188,11 @@ export default function TelaAdminNiveis() {
                 setTitulo(nivel.titulo);
                 setDescricao(nivel.descricao);
                 setOrdem(String(nivel.ordem));
-                setIcone(nivel.icone ?? '');
+                setIcone(
+                  OPCOES_ICONE_NIVEL.some((opcao) => opcao.valor === nivel.icone)
+                    ? nivel.icone ?? ''
+                    : ''
+                );
                 setCor(nivel.cor ?? '');
               }}
               aoRemover={() => {
@@ -127,3 +206,16 @@ export default function TelaAdminNiveis() {
     </PaginaAdmin>
   );
 }
+
+const estilosSeletores = StyleSheet.create({
+  opcao: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  amostraCor: {
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+  },
+});
