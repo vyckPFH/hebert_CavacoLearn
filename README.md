@@ -71,7 +71,7 @@ npx expo start #caso o celular de teste e a maquina com a aplicação estejam na
 # ou apenas leia o codigo QR que apareceu na tela com o leitor do aplicativo Expo-Go no celular
 ```
 
-## Troubleshooting
+## Troubleshooting (Possíveis erros)
 
 1. **As dependências não foram instaladas ou a pasta `node_modules` está incompleta?**
    ```bash
