@@ -105,8 +105,5 @@ npx expo start #caso o celular de teste e a maquina com a aplicação estejam na
 - Lucide React Native(Ícones)
 - Firebase (Firestore, Auth e SDK)
 - Github e Git
-  
-
-# Recursos Adicionais
 
 ...
