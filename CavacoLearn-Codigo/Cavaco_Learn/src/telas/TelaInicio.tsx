@@ -77,6 +77,16 @@ export default function TelaInicio() {
           <Text style={estilos.rotuloPontuacao}>Pontuação Atual:</Text>
           <Text style={estilos.valorPontuacao}>{pontuacao}</Text>
         </View>
+
+        {usuario?.tipo === 'adm' && (
+          <TouchableOpacity
+            style={estilos.botaoAdministrador}
+            onPress={() => router.push('/painelAdm')}
+            activeOpacity={0.7}
+          >
+            <Text style={estilos.textoBotao}>Modo administrador</Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </View>
   );
@@ -167,6 +177,17 @@ const estilos = StyleSheet.create({
     justifyContent: 'center',
 
     paddingHorizontal: 4,
+  },
+
+  botaoAdministrador: {
+    width: '82%',
+    height: 44,
+    backgroundColor: colors.botoes,
+    borderWidth: 2,
+    borderColor: colors.cards,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   textoBotao: {

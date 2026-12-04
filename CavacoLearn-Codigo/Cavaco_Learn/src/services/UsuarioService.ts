@@ -46,6 +46,21 @@ export async function buscarUsuarioPorId(id: string): Promise<Usuario | undefine
   return { id: snapshot.id, ...snapshot.data() } as Usuario;
 }
 
+export async function listarUsuarios(): Promise<Usuario[]> {
+  const snapshot = await getDocs(collection(db, COLECAO));
+  return snapshot.docs.map((documento) => ({
+    ...(documento.data() as Omit<Usuario, 'id'>),
+    id: documento.id,
+  }));
+}
+
+export async function atualizarUsuarioAdmin(
+  id: string,
+  dados: Partial<Pick<Usuario, 'nome' | 'tipo'>>
+): Promise<void> {
+  await updateDoc(doc(db, COLECAO, id), dados);
+}
+
 export async function atualizarUsuario(
   id: string,
   dados: Partial<Omit<Usuario, 'id' | 'tipo'>>
