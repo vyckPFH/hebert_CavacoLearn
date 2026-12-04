@@ -5,9 +5,9 @@ O CavacoLearn é um aplicativo mobile com sistema gerenciador via web, gratuito 
 ## Visão Geral
 O projeto tem como objetivo permitir que o usuário:
 
-`cadastre matérias
-organize tópicos por matéria
-registre sessões de estudo
+`cadastre matérias,
+organize tópicos por matéria,
+registre sessões de estudo,
 acompanhe tempo estudado e desempenho em questões`
 
 ## Estrutura do Repositório
@@ -17,25 +17,25 @@ acompanhe tempo estudado e desempenho em questões`
 └── documentacao/     # Documentação do projeto
 ```
 
-# Como testar o app?
+## Como testar o app?
 
 Para rodar a versão experimental do aplicativo no seu celular, basta seguir os passos abaixo:
 
 
-## 1: Checar e/ou realizar os Pré-Requisitos
+### 1: Checar e/ou realizar os Pré-Requisitos
 
 Antes de rodar o aplicativo, é necessario ter instalado na sua maquina (Desktop ou Notebook):
 * **Node.js**: versão estável 18 ou superior
 * Baixar o aplicativo **Expo Go** na versão 58 (mesma versão do Expo SDK do código)
 
-## Verificar a Instalação:
+### Verificar a Instalação:
 
 ```bash
 node --version
 npm --version
 ```
 
-## Instalar as Dependências do Sistema
+### Instalar as Dependências do Sistema
 
 Pela aba "Code" desta pagina, baixe o projeto compactado e extraia a pasta do projeto(Ficará algo parecido com hebert-CavacoLearn/ no gerenciador de arquivos da sua maquina).
 
