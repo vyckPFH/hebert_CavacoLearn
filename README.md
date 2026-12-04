@@ -1,126 +1,109 @@
-# Hebert_CavacoLearn
-Este é o TCC de desenvolvimento do aplicativo móvel CavacoLearn, adaptado para o trabalho da disciplina de tópicos especiais da informatica, lecionada pelo Prof. Dr. Herbert Rausch Fernandes. 
+# *CavacoLearn:* Desenvolvimento de aplicativo mobile para estudo autônomo da teoria e prática inicial do cavaquinho.
 
-clean
-ddd
-mvc
+O CavacoLearn é um aplicativo mobile com sistema gerenciador via web, gratuito e open source, destinado ao ensino dos fundamentos básicos do cavaquinho, desenvolvido com React Native, Expo e TypeScript.
 
-(model como representação de dados)
+## Visão Geral
+O projeto tem como objetivo permitir que o usuário:
+
+`cadastre matérias,
+organize tópicos por matéria,
+registre sessões de estudo,
+acompanhe tempo estudado e desempenho em questões`
+
+## Estrutura do Repositório
+
 ```text
-CavacoLearn/
-└── src/
-    ├── componentes/   - componentes reutilizáveis (pedaços de tela, botões, inputs, etc.)
-    ├── services/      - serviços de negócio (regras de negócio, validações, etc. CRUDS...)
-    ├── telas/         - telas completas do app (paths de navegação)
-    ├── types/         - camada de infraestrutura e comunicação externa (DTOs, interfaces, tipos de dados)
-    ├── utils/         - funções utilitárias (helpers, formatações, etc.)
-    └── ...
-
+├── CavacoLearn-Codigo/      # Implementações do projeto
+└── documentacao/     # Documentação do projeto
 ```
 
+## Como testar o app?
+
+Para rodar a versão experimental do aplicativo no seu celular, basta seguir os passos abaixo:
+
+
+### 1: Checar e/ou realizar os Pré-Requisitos
+
+Antes de rodar o aplicativo, é necessario ter instalado na sua maquina (Desktop ou Notebook):
+* **Node.js**: versão estável 18 ou superior
+* Baixar o aplicativo **Expo Go** na versão 58 (mesma versão do Expo SDK do código)
+
+### Verificar a Instalação:
+
+```bash
+node --version
+npm --version
+```
+
+### Instalar as Dependências do Sistema
+
+Pela aba "Code" desta pagina, baixe o projeto compactado e extraia a pasta do projeto(Ficará algo parecido com hebert-CavacoLearn/ no gerenciador de arquivos da sua maquina).
+
+Abra o terminal e se direcione para o diretório do projeto:
+
+```bash
+cd #pasta onde está a pasta do projeto hebert-CavacoLearn
+cd CavacoLearn-Codigo/
+cd Cavaco-Learn/
+```
+O esperado é a CLI estar como abaixo:
+
+```text
+
+```
+ Se localizado no lugar indicado, execute neste mesmo terminal
+
+ ```bash
 npm install
-
-# O que é o Firebase SQL Connector?
-
-Em termos práticos, um "SQL connector" é uma camada de integração que permite que a aplicação se conecte a um banco de dados relacional, como MySQL, PostgreSQL ou outro sistema compatível, usando consultas SQL. Seu papel é facilitar a comunicação entre o frontend/backend e o banco, encapsulando conexões, autenticação, consultas e tratamento de dados.
-
-No contexto do Firebase, vale lembrar que o Firebase tradicional não é um banco SQL nativo. Ele usa soluções como Firestore e Realtime Database, que são NoSQL. Porém, quando falamos em "Firebase SQL connector" ou em integrações com banco SQL, estamos falando de uma ponte: um serviço ou módulo que conecta o app a um banco relacional ou a um backend que expõe dados em SQL.
-
-Para que serve:
-- Conectar a aplicação a dados estruturados em tabelas;
-- Executar consultas como SELECT, INSERT, UPDATE e DELETE;
-- Separar a lógica de acesso a dados do restante da aplicação;
-- Centralizar regras de autenticação, permissões e validações;
-- Permitir que o app ou o backend consultem dados em tempo real ou sob demanda.
-
-Como usar:
-1. Definir a conexão com o banco ou serviço de dados;
-2. Configurar credenciais, URL, usuário, senha ou tokens de acesso;
-3. Criar funções/services para consultar e persistir dados;
-4. Mapear os resultados para tipos/objetos do TypeScript;
-5. Consumir esses dados na interface da aplicação.
-
-Exemplo de uso em TypeScript:
-
-```ts
-// exemplo de serviço que acessa dados de um banco SQL
-export async function buscarUsuarios() {
-  const query = 'SELECT id, nome, email FROM usuarios';
-  const resultado = await db.query(query);
-  return resultado.rows;
-}
 ```
 
-Outro exemplo, já relacionado ao modelo do projeto:
+Espere o download se concretizar e por fim, neste mesmo terminal novamente, execute:
 
-```ts
-interface Usuario {
-  id: number;
-  nome: string;
-  email: string;
-}
+```
+npx expo start --tunnel ngrok
+# ou apenas
+npx expo start #caso o celular de teste e a maquina com a aplicação estejam na mesma rede
 
-export async function listarAlunos(): Promise<Usuario[]> {
-  const resposta = await fetch('https://api.exemplo.com/alunos');
-  return resposta.json();
-}
+# Depois pressione:
+# 'i' para abrir no iOS Simulator
+# 'a' para abrir no Android Emulator
+# 'w' para abrir no navegador (web)
+# ou apenas leia o codigo QR que apareceu na tela com o leitor do aplicativo Expo-Go no celular
 ```
 
-Como isso pode ser usado no projeto como um todo:
-No CavacoLearn, um SQL connector poderia ser usado para armazenar dados pedagógicos e de usuários em um backend centralizado, por exemplo:
-- usuários e perfis;
-- níveis, tópicos e blocos de conteúdo;
-- exercícios concluídos;
-- pontuação e progresso do aluno;
-- músicas desbloqueadas;
-- histórico de desempenho.
+## Troubleshooting (Possíveis erros)
 
-Nesse cenário, o app mobile consumiria esses dados por meio de serviços, enquanto o banco SQL ficaria responsável pela persistência e pela organização das informações. Isso deixa o código mais organizado, facilita manutenção e permite crescimento do sistema sem misturar regras de negócio com lógica de interface.
+1. **As dependências não foram instaladas ou a pasta `node_modules` está incompleta?**
+   ```bash
+   cd hebert-CavacoLearn/
+   cd CavacoLearn-Codigo/
+   cd Cavacolearn/
+   npm install
+   ```
 
-Em resumo, o SQL connector funciona como o "portão de entrada" para os dados do sistema. Ele garante que a aplicação consiga acessar, consultar, atualizar e organizar as informações de forma segura e reutilizável.
+2. **A porta 8081 já está em uso?**
+   ```bash
+   cd hebert-CavacoLearn/
+   cd CavacoLearn-Codigo/
+   cd Cavacolearn/
+   npx expo start --clear
+   ```
 
+3. **O aplicativo não abre no celular?**
+   Verifique se o computador e o celular estão na mesma rede. Se não estiverem, tente:
+   ```bash
+   cd hebert-CavacoLearn/
+   cd CavacoLearn-Codigo/
+   cd Cavacolearn/
+   npm install @expo/ngrok
+   npx expo start --tunnel
+   ```
+# Stack atual
 
-## diferença entre interface e type:
+- Expo SDK 58 com React Native 
+- TypeScript
+- Lucide React Native(Ícones)
+- Firebase (Firestore, Auth e SDK)
+- Github e Git
 
-| Aspecto | interface | type |
-|---|---|---|
-| Definição | Declara a forma de um objeto | Cria um alias para qualquer tipo |
-| Herança | Suporta `extends` | Suporta união/interseção (`|`, `&`) |
-| Objetos | Excelente para modelar objetos e contratos | Muito útil para tipos primitivos, unions e tuples |
-| Reabertura | Pode ser extendida/mesclada em vários locais | Não é reaberta da mesma forma |
-| União e interseção | Não é ideal para `type Usuario = ... | ...` | Ótimo para unions/interseções |
-| Leitura | Mais intuitiva para contratos de objetos | Mais flexível e poderoso |
-
-Exemplos:
-
-```ts
-// interface: boa para modelar objetos
-interface Usuario {
-  id: number;
-  nome: string;
-  email?: string;
-}
-
-interface UsuarioAdmin extends Usuario {
-  nivel: 'admin' | 'usuario';
-}
-```
-
-```ts
-// type: boa para unions, interseções e aliases complexos
-type Status = 'ativo' | 'inativo' | 'pendente';
-
-type UsuarioComStatus = Usuario & {
-  status: Status;
-};
-```
-
-Quando usar cada um:
-- Use `interface` para contratos de objetos e quando você quer reaproveitar/estender estruturas.
-- Use `type` para tipos mais complexos, como união de strings, interseções, arrays, tuplas e aliases reutilizáveis.
-
-Resumo prático:
-- `interface` = mais voltada para objetos.
-- `type` = mais geral e flexível.
-
-
+...
