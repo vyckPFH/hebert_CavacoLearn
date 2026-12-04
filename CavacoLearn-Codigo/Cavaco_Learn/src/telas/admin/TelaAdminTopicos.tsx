@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Text } from 'react-native';
 import { Button, Input } from '../../componentes';
 import { listarNiveis } from '../../services/niveis';
 import { adicionarTopico, atualizarTopico, listarTopicosPorNivel, removerTopico } from '../../services/topicos';
-import { Nivel, Topico } from '../../types';
+import { BlocoConteudo, Nivel, Topico } from '../../types';
 import { colors } from '../../theme';
 import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
+import Seletor from '../../componentes/Seletor';
+import EditorBlocosAdmin, { validarBlocosAdmin } from '../../componentes/EditorBlocosAdmin';
 
 export default function TelaAdminTopicos() {
   const usuario = useAdminGuard();
@@ -19,6 +21,7 @@ export default function TelaAdminTopicos() {
   const [editando, setEditando] = useState('');
   const [titulo, setTitulo] = useState('');
   const [ordem, setOrdem] = useState('1');
+  const [blocos, setBlocos] = useState<BlocoConteudo[]>([]);
 
   useEffect(() => {
     if (!usuario) return;
@@ -67,6 +70,7 @@ export default function TelaAdminTopicos() {
     setEditando('');
     setTitulo('');
     setOrdem('1');
+    setBlocos([]);
   }
 
   async function salvar() {
@@ -83,10 +87,20 @@ export default function TelaAdminTopicos() {
       Alert.alert('Campo inválido', 'A ordem deve ser um inteiro maior que zero.');
       return;
     }
+    const erroBlocos = validarBlocosAdmin(blocos);
+    if (erroBlocos) {
+      Alert.alert('Conteúdo incompleto', erroBlocos);
+      return;
+    }
     try {
-      const dados = { nivelId, titulo: titulo.trim(), ordem: ordemNumero };
+      const dados: Omit<Topico, 'id'> = {
+        nivelId,
+        titulo: titulo.trim(),
+        ordem: ordemNumero,
+        blocos,
+      };
       if (editando) await atualizarTopico(editando, dados);
-      else await adicionarTopico({ ...dados, blocos: [] });
+      else await adicionarTopico(dados);
       limparFormulario();
       setRecarregar((valor) => valor + 1);
       Alert.alert('Sucesso', 'Tópico salvo.');
@@ -100,21 +114,20 @@ export default function TelaAdminTopicos() {
   return (
     <PaginaAdmin titulo="Gerenciar tópicos" usuario={usuario}>
       <ScrollView>
-        <Text style={estilosAdmin.tituloSecao}>Selecione o nível</Text>
-        <View style={estilosAdmin.opcoes}>
-          {niveis.map((nivel) => (
-            <TouchableOpacity
-              key={nivel.id}
-              style={[estilosAdmin.opcao, nivelId === nivel.id && estilosAdmin.opcaoAtiva]}
-              onPress={() => setNivelId(nivel.id ?? '')}
-            >
-              <Text style={estilosAdmin.textoOpcao}>{nivel.titulo}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <Seletor
+          rotulo="Nível relacionado"
+          valor={nivelId}
+          aoMudar={setNivelId}
+          opcoes={niveis.flatMap((nivel) =>
+            nivel.id ? [{ valor: nivel.id, rotulo: `${nivel.ordem}. ${nivel.titulo}` }] : []
+          )}
+          placeholder="Selecione o nível"
+          desabilitado={niveis.length === 0}
+        />
         <Text style={estilosAdmin.tituloSecao}>{editando ? 'Editar tópico' : 'Cadastrar tópico'}</Text>
         <Input rotulo="Título" valor={titulo} aoMudar={setTitulo} placeholder="Título do tópico" />
         <Input rotulo="Ordem" valor={ordem} aoMudar={setOrdem} placeholder="1" />
+        <EditorBlocosAdmin blocos={blocos} aoMudar={setBlocos} />
         <Button texto={editando ? 'SALVAR ALTERAÇÕES' : 'CADASTRAR TÓPICO'} aoClicar={() => void salvar()} />
         {editando ? <Button texto="CANCELAR EDIÇÃO" tipo="secundario" aoClicar={limparFormulario} /> : null}
 
@@ -136,6 +149,7 @@ export default function TelaAdminTopicos() {
                 setEditando(topico.id ?? '');
                 setTitulo(topico.titulo);
                 setOrdem(String(topico.ordem));
+                setBlocos(topico.blocos ?? []);
               }}
               aoRemover={() => {
                 if (!topico.id) return;

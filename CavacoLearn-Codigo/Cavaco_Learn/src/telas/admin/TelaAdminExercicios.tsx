@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Text } from 'react-native';
 import { Button, Input } from '../../componentes';
+import Seletor from '../../componentes/Seletor';
+import EditorBlocosAdmin, { validarBlocosAdmin } from '../../componentes/EditorBlocosAdmin';
 import { listarNiveis } from '../../services/niveis';
 import {
   adicionarExercicio,
@@ -8,7 +10,7 @@ import {
   listarExerciciosPorNivel,
   removerExercicio,
 } from '../../services/exercicios';
-import { Exercicio, Nivel } from '../../types';
+import { BlocoConteudo, Exercicio, Nivel } from '../../types';
 import { colors } from '../../theme';
 import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
@@ -25,6 +27,7 @@ export default function TelaAdminExercicios() {
   const [titulo, setTitulo] = useState('');
   const [ordem, setOrdem] = useState('1');
   const [pontos, setPontos] = useState('10');
+  const [blocos, setBlocos] = useState<BlocoConteudo[]>([]);
 
   useEffect(() => {
     if (!usuario) return;
@@ -74,6 +77,7 @@ export default function TelaAdminExercicios() {
     setTitulo('');
     setOrdem('1');
     setPontos('10');
+    setBlocos([]);
   }
 
   async function salvar() {
@@ -91,15 +95,21 @@ export default function TelaAdminExercicios() {
       Alert.alert('Campos inválidos', 'A ordem deve ser positiva e os pontos não podem ser negativos.');
       return;
     }
+    const erroBlocos = validarBlocosAdmin(blocos);
+    if (erroBlocos) {
+      Alert.alert('Conteúdo incompleto', erroBlocos);
+      return;
+    }
     try {
       const dados = {
         nivelId,
         titulo: titulo.trim(),
         ordem: ordemNumero,
         pontosRecompensa: pontosNumero,
+        blocos,
       };
       if (editando) await atualizarExercicio(editando, dados);
-      else await adicionarExercicio({ ...dados, blocos: [] });
+      else await adicionarExercicio(dados);
       limparFormulario();
       setRecarregar((valor) => valor + 1);
       Alert.alert('Sucesso', 'Exercício salvo.');
@@ -113,22 +123,21 @@ export default function TelaAdminExercicios() {
   return (
     <PaginaAdmin titulo="Gerenciar exercícios" usuario={usuario}>
       <ScrollView>
-        <Text style={estilosAdmin.tituloSecao}>Selecione o nível</Text>
-        <View style={estilosAdmin.opcoes}>
-          {niveis.map((nivel) => (
-            <TouchableOpacity
-              key={nivel.id}
-              style={[estilosAdmin.opcao, nivelId === nivel.id && estilosAdmin.opcaoAtiva]}
-              onPress={() => setNivelId(nivel.id ?? '')}
-            >
-              <Text style={estilosAdmin.textoOpcao}>{nivel.titulo}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+        <Seletor
+          rotulo="Nível relacionado"
+          valor={nivelId}
+          aoMudar={setNivelId}
+          opcoes={niveis.flatMap((nivel) =>
+            nivel.id ? [{ valor: nivel.id, rotulo: `${nivel.ordem}. ${nivel.titulo}` }] : []
+          )}
+          placeholder="Selecione o nível"
+          desabilitado={niveis.length === 0}
+        />
         <Text style={estilosAdmin.tituloSecao}>{editando ? 'Editar exercício' : 'Cadastrar exercício'}</Text>
         <Input rotulo="Título" valor={titulo} aoMudar={setTitulo} placeholder="Título do exercício" />
         <Input rotulo="Ordem" valor={ordem} aoMudar={setOrdem} placeholder="1" />
         <Input rotulo="Pontos de recompensa" valor={pontos} aoMudar={setPontos} placeholder="10" />
+        <EditorBlocosAdmin blocos={blocos} aoMudar={setBlocos} />
         <Button texto={editando ? 'SALVAR ALTERAÇÕES' : 'CADASTRAR EXERCÍCIO'} aoClicar={() => void salvar()} />
         {editando ? <Button texto="CANCELAR EDIÇÃO" tipo="secundario" aoClicar={limparFormulario} /> : null}
 
@@ -152,6 +161,8 @@ export default function TelaAdminExercicios() {
                 setTitulo(exercicio.titulo);
                 setOrdem(String(exercicio.ordem));
                 setPontos(String(exercicio.pontosRecompensa));
+                setNivelId(exercicio.nivelId);
+                setBlocos(exercicio.blocos ?? []);
               }}
               aoRemover={() => {
                 if (!exercicio.id) return;

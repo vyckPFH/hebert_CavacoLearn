@@ -7,10 +7,38 @@ import {
   listarMissoes,
   removerMissao,
 } from '../../services/missoes';
+import { listarNiveis } from '../../services/niveis';
+import { listarTopicosPorNivel } from '../../services/topicos';
+import { listarExerciciosPorNivel } from '../../services/exercicios';
+import { listarMusicas } from '../../services/musicas';
 import { Missao, TipoMissao } from '../../types';
 import { colors } from '../../theme';
 import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
+import Seletor, { OpcaoSeletor } from '../../componentes/Seletor';
+
+async function listarOpcoesAlvo(tipo: TipoMissao): Promise<OpcaoSeletor[]> {
+  if (tipo === 'desbloquear_musica') {
+    const musicas = await listarMusicas();
+    return musicas.flatMap((musica) =>
+      musica.id ? [{ valor: musica.id, rotulo: `${musica.titulo} — ${musica.artista}` }] : []
+    );
+  }
+
+  const niveis = await listarNiveis();
+  const opcoes: OpcaoSeletor[] = [];
+  for (const nivel of niveis) {
+    if (!nivel.id) continue;
+    const itens =
+      tipo === 'concluir_topico'
+        ? await listarTopicosPorNivel(nivel.id)
+        : await listarExerciciosPorNivel(nivel.id);
+    for (const item of itens) {
+      if (item.id) opcoes.push({ valor: item.id, rotulo: `${nivel.titulo} — ${item.ordem}. ${item.titulo}` });
+    }
+  }
+  return opcoes;
+}
 
 const tiposMissao: [TipoMissao, string][] = [
   ['concluir_topico', 'Concluir tópico'],
@@ -31,6 +59,10 @@ export default function TelaAdminMissoes() {
   const [tipo, setTipo] = useState<TipoMissao>('concluir_topico');
   const [meta, setMeta] = useState('1');
   const [alvoId, setAlvoId] = useState('');
+  const [alvos, setAlvos] = useState<OpcaoSeletor[]>([]);
+  const [carregandoAlvos, setCarregandoAlvos] = useState(true);
+  const [erroAlvos, setErroAlvos] = useState(false);
+  const [recarregarAlvos, setRecarregarAlvos] = useState(0);
 
   useEffect(() => {
     if (!usuario) return;
@@ -53,6 +85,28 @@ export default function TelaAdminMissoes() {
     };
   }, [usuario, recarregar]);
 
+  useEffect(() => {
+    if (!usuario) return;
+    let ativo = true;
+    setCarregandoAlvos(true);
+    setErroAlvos(false);
+    setAlvos([]);
+    listarOpcoesAlvo(tipo)
+      .then((opcoes) => {
+        if (ativo) setAlvos(opcoes);
+      })
+      .catch((erroConsulta) => {
+        console.error('Erro ao carregar alvos das missões:', erroConsulta);
+        if (ativo) setErroAlvos(true);
+      })
+      .finally(() => {
+        if (ativo) setCarregandoAlvos(false);
+      });
+    return () => {
+      ativo = false;
+    };
+  }, [usuario, tipo, recarregarAlvos]);
+
   function limparFormulario() {
     setEditando('');
     setTitulo('');
@@ -74,6 +128,14 @@ export default function TelaAdminMissoes() {
       Alert.alert('Campos inválidos', 'Pontos não podem ser negativos e a meta deve ser um inteiro positivo.');
       return;
     }
+    if (alvoId && metaNumero !== 1) {
+      Alert.alert('Meta inválida', 'Ao selecionar um alvo específico, a meta deve ser 1.');
+      return;
+    }
+    if (alvoId && !alvos.some((alvo) => alvo.valor === alvoId)) {
+      Alert.alert('Alvo inválido', 'Selecione um alvo válido ou escolha contar todas as ações.');
+      return;
+    }
     try {
       const dados: Omit<Missao, 'id'> = {
         titulo: titulo.trim(),
@@ -82,7 +144,7 @@ export default function TelaAdminMissoes() {
         tipo,
         meta: metaNumero,
       };
-      if (alvoId.trim()) dados.alvoId = alvoId.trim();
+      if (alvoId) dados.alvoId = alvoId;
       if (editando) await atualizarMissao(editando, dados);
       else await adicionarMissao(dados);
       limparFormulario();
@@ -108,14 +170,34 @@ export default function TelaAdminMissoes() {
             <TouchableOpacity
               key={valor}
               style={[estilosAdmin.opcao, tipo === valor && estilosAdmin.opcaoAtiva]}
-              onPress={() => setTipo(valor)}
+              onPress={() => {
+                setTipo(valor);
+                setAlvoId('');
+              }}
             >
               <Text style={estilosAdmin.textoOpcao}>{rotulo}</Text>
             </TouchableOpacity>
           ))}
         </View>
         <Input rotulo="Meta" valor={meta} aoMudar={setMeta} placeholder="1" />
-        <Input rotulo="ID do alvo (opcional)" valor={alvoId} aoMudar={setAlvoId} placeholder="ID do tópico, exercício ou música" />
+        <Seletor
+          rotulo="Alvo específico (opcional)"
+          valor={alvoId}
+          aoMudar={setAlvoId}
+          opcoes={alvos}
+          placeholder="Contar todas as ações deste tipo"
+          desabilitado={carregandoAlvos || erroAlvos}
+        />
+        {erroAlvos ? (
+          <Button
+            texto="TENTAR CARREGAR ALVOS"
+            tipo="secundario"
+            aoClicar={() => setRecarregarAlvos((valor) => valor + 1)}
+          />
+        ) : null}
+        {!carregandoAlvos && !erroAlvos && alvos.length === 0 ? (
+          <Text style={estilosAdmin.textoEstado}>Não há conteúdos disponíveis para selecionar como alvo.</Text>
+        ) : null}
         <Button texto={editando ? 'SALVAR ALTERAÇÕES' : 'CADASTRAR MISSÃO'} aoClicar={() => void salvar()} />
         {editando ? <Button texto="CANCELAR EDIÇÃO" tipo="secundario" aoClicar={limparFormulario} /> : null}
 

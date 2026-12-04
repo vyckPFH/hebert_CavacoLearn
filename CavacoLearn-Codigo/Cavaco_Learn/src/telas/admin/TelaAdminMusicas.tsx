@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Button, Input } from '../../componentes';
+import EditorBlocosAdmin, { validarBlocosAdmin } from '../../componentes/EditorBlocosAdmin';
 import { adicionarMusica, atualizarMusica, listarMusicas, removerMusica } from '../../services/musicas';
-import { DificuldadeMusica, Musica } from '../../types';
+import { BlocoConteudo, DificuldadeMusica, Musica } from '../../types';
 import { colors } from '../../theme';
 import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
@@ -21,6 +22,7 @@ export default function TelaAdminMusicas() {
   const [tom, setTom] = useState('');
   const [dificuldade, setDificuldade] = useState<DificuldadeMusica>('iniciante');
   const [pontuacao, setPontuacao] = useState('0');
+  const [blocos, setBlocos] = useState<BlocoConteudo[]>([]);
 
   useEffect(() => {
     if (!usuario) return;
@@ -50,6 +52,7 @@ export default function TelaAdminMusicas() {
     setTom('');
     setDificuldade('iniciante');
     setPontuacao('0');
+    setBlocos([]);
   }
 
   async function salvar() {
@@ -62,6 +65,11 @@ export default function TelaAdminMusicas() {
       Alert.alert('Campo inválido', 'A pontuação para desbloqueio deve ser um inteiro não negativo.');
       return;
     }
+    const erroBlocos = validarBlocosAdmin(blocos);
+    if (erroBlocos) {
+      Alert.alert('Conteúdo incompleto', erroBlocos);
+      return;
+    }
     try {
       const dados = {
         titulo: titulo.trim(),
@@ -69,9 +77,10 @@ export default function TelaAdminMusicas() {
         tom: tom.trim(),
         dificuldade,
         pontuacaoDesbloqueio: pontuacaoNumero,
+        blocos,
       };
       if (editando) await atualizarMusica(editando, dados);
-      else await adicionarMusica({ ...dados, blocos: [] });
+      else await adicionarMusica(dados);
       limparFormulario();
       setRecarregar((valor) => valor + 1);
       Alert.alert('Sucesso', 'Música salva.');
@@ -102,6 +111,7 @@ export default function TelaAdminMusicas() {
           ))}
         </View>
         <Input rotulo="Pontuação para desbloqueio" valor={pontuacao} aoMudar={setPontuacao} placeholder="0" />
+        <EditorBlocosAdmin blocos={blocos} aoMudar={setBlocos} />
         <Button texto={editando ? 'SALVAR ALTERAÇÕES' : 'CADASTRAR MÚSICA'} aoClicar={() => void salvar()} />
         {editando ? <Button texto="CANCELAR EDIÇÃO" tipo="secundario" aoClicar={limparFormulario} /> : null}
 
@@ -125,6 +135,7 @@ export default function TelaAdminMusicas() {
                 setTom(musica.tom);
                 setDificuldade(musica.dificuldade ?? 'iniciante');
                 setPontuacao(String(musica.pontuacaoDesbloqueio));
+                setBlocos(musica.blocos ?? []);
               }}
               aoRemover={() => {
                 if (!musica.id) return;
