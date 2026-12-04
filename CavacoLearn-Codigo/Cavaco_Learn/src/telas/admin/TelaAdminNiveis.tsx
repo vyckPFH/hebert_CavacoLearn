@@ -4,7 +4,7 @@ import { Button, Input } from '../../componentes';
 import { adicionarNivel, atualizarNivel, listarNiveis, removerNivel } from '../../services/niveis';
 import { Nivel } from '../../types';
 import { colors } from '../../theme';
-import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from './ComponentesAdmin';
+import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
 
 export default function TelaAdminNiveis() {

@@ -1,7 +1,7 @@
 import { ReactNode } from 'react';
 import { Alert, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Cabecalho } from '../../componentes';
+import { Button, Cabecalho } from '..';
 import { Usuario } from '../../types';
 import { colors, radius, typography } from '../../theme';
 

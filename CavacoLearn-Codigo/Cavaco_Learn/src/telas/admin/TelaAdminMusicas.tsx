@@ -4,7 +4,7 @@ import { Button, Input } from '../../componentes';
 import { adicionarMusica, atualizarMusica, listarMusicas, removerMusica } from '../../services/musicas';
 import { DificuldadeMusica, Musica } from '../../types';
 import { colors } from '../../theme';
-import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from './ComponentesAdmin';
+import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
 
 const dificuldades: DificuldadeMusica[] = ['iniciante', 'intermediario', 'avancado'];

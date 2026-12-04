@@ -5,7 +5,7 @@ import { listarNiveis } from '../../services/niveis';
 import { adicionarTopico, atualizarTopico, listarTopicosPorNivel, removerTopico } from '../../services/topicos';
 import { Nivel, Topico } from '../../types';
 import { colors } from '../../theme';
-import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from './ComponentesAdmin';
+import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
 
 export default function TelaAdminTopicos() {

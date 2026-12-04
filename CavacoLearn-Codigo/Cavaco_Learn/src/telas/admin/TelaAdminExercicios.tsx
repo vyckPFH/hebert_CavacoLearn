@@ -10,7 +10,7 @@ import {
 } from '../../services/exercicios';
 import { Exercicio, Nivel } from '../../types';
 import { colors } from '../../theme';
-import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from './ComponentesAdmin';
+import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
 
 export default function TelaAdminExercicios() {

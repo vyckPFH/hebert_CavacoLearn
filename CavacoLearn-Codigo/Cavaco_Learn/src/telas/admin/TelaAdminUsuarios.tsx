@@ -5,7 +5,7 @@ import { atualizarUsuarioAdmin, listarUsuarios } from '../../services/UsuarioSer
 import { getUsuarioLogado, setUsuarioLogadoLocal } from '../../services/SessaoService';
 import { TipoUsuario, Usuario } from '../../types';
 import { colors } from '../../theme';
-import { estilosAdmin, PaginaAdmin, RegistroAdmin } from './ComponentesAdmin';
+import { estilosAdmin, PaginaAdmin, RegistroAdmin } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
 
 export default function TelaAdminUsuarios() {

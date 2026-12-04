@@ -9,7 +9,7 @@ import {
 } from '../../services/missoes';
 import { Missao, TipoMissao } from '../../types';
 import { colors } from '../../theme';
-import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from './ComponentesAdmin';
+import { estilosAdmin, PaginaAdmin, RegistroAdmin, confirmarRemocao } from '../../componentes/PainelAdministrativo/ComponentesAdmin';
 import { useAdminGuard } from './useAdminGuard';
 
 const tiposMissao: [TipoMissao, string][] = [
