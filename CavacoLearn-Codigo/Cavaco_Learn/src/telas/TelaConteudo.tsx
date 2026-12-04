@@ -72,7 +72,7 @@ export default function TelaConteudo() {
               // RN015: Controle de Acesso às Músicas
               const pontos = usuarioSeguro.pontuacao || 0;
               const desbloqueada =
-                pontos >= musica.pontuacaoDesbloqueio ||
+                pontos >= (musica.pontuacaoDesbloqueio ?? 0) ||
                 Boolean(musica.id && usuarioSeguro.musicas_desbloqueadas?.includes(musica.id));
               if (!desbloqueada) {
                 mostrarAlerta('Música bloqueada', 'Acumule mais pontos nas missões para desbloquear esta música.');
@@ -84,7 +84,7 @@ export default function TelaConteudo() {
                 titulo: `${musica.titulo} (${musica.artista})`,
                 blocos:
                   musica.blocos && musica.blocos.length > 0
-                    ? musica.blocos 
+                    ? musica.blocos
                     : [],
               });
             }

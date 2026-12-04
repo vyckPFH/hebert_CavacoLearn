@@ -8,7 +8,6 @@ import { colors, radius, typography } from '../theme';
 
 export default function TelaInicio() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
-
   useFocusEffect(
     useCallback(() => {
       const usuarioAtual = getUsuarioLogado();
@@ -192,7 +191,6 @@ const estilos = StyleSheet.create({
 
   textoBotao: {
     color: colors.titulo,
-
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.button,
 

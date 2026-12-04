@@ -1,9 +1,21 @@
-import { collection, doc, getDoc, getDocs, query, where, setDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import {
+  arrayUnion,
+  collection,
+  deleteDoc,
+  doc,
+  getDoc,
+  getDocs,
+  increment,
+  onSnapshot,
+  query,
+  runTransaction,
+  setDoc,
+  updateDoc,
+  where,
+} from 'firebase/firestore';
 import { deleteUser } from 'firebase/auth';
 import { db, auth } from './firebase';
-import { Usuario } from '../types';
-import { arrayUnion, increment, onSnapshot, runTransaction } from "firebase/firestore";
-import { Usuario as UsuarioPerfil } from "../types";
+import { Usuario, Usuario as UsuarioPerfil } from '../types';
 
 const COLECAO = 'usuarios';
 

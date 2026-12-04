@@ -13,7 +13,6 @@ export default function TelaPerfil() {
   const [modalLogoutAberto, setModalLogoutAberto] = useState(false);
   const [modalExcluirAberto, setModalExcluirAberto] = useState(false);
   const [processando, setProcessando] = useState(false);
-
   useFocusEffect(
     useCallback(() => {
       const usuarioAtual = getUsuarioLogado();

@@ -28,7 +28,6 @@ export default function TelaNivel() {
         return;
       }
       setUsuario({ ...usuarioAtual });
-
       let ativo = true;
       setCarregando(true);
       setMensagemErro(null);
@@ -113,9 +112,11 @@ export default function TelaNivel() {
             <>
               <Text style={estilos.tituloNivel}>Nível {nivel.ordem}</Text>
 
-              {topicos.length === 0 && exercicios.length === 0 ? (
+              {topicos.length === 0 ? (
                 <Text style={estilos.textoVazio}>
-                  Nenhum tópico ou exercício cadastrado neste nível.
+                  {exercicios.length === 0
+                    ? 'Nenhum tópico ou exercício cadastrado neste nível.'
+                    : 'Nenhum tópico cadastrado neste nível.'}
                 </Text>
               ) : null}
 
@@ -134,7 +135,6 @@ export default function TelaNivel() {
                   />
                 );
               })}
-
               {exercicios.length > 0 ? (
                 <View style={estilos.secaoExercicios}>
                   <Text style={estilos.subtituloExercicios}>Exercícios</Text>
@@ -148,7 +148,9 @@ export default function TelaNivel() {
                         exercicio={exercicio}
                         concluido={feito}
                         aoAcessar={() => {
-                          if (exercicio.id) router.push('/conteudo/exercicio/' + exercicio.id);
+                          if (exercicio.id) {
+                            router.push('/conteudo/exercicio/' + exercicio.id);
+                          }
                         }}
                       />
                     );
@@ -179,9 +181,9 @@ const estilos = StyleSheet.create({
   painelAulas: {
     backgroundColor: colors.cards,
     borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.bordas,
-    padding: 16,
+    borderWidth: 2,
+    borderColor: colors.cards,
+    padding: 20,
     width: '100%',
   },
   estado: {
@@ -199,6 +201,7 @@ const estilos = StyleSheet.create({
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.bodySmall,
     textAlign: 'center',
+    fontStyle: 'italic',
     paddingVertical: 12,
   },
   secaoExercicios: {
@@ -211,6 +214,6 @@ const estilos = StyleSheet.create({
     color: colors.textoDestaque,
     fontFamily: typography.fontFamily.primary,
     fontSize: typography.fontSize.bodyLarge,
-    marginBottom: 10,
+    marginBottom: 8,
   },
 });

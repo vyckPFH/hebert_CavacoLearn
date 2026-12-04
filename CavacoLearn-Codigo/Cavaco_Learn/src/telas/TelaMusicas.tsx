@@ -5,7 +5,7 @@ import { Button, Cabecalho, MusicCard } from '../componentes';
 import { listarMusicas } from '../services/musicas';
 import { getUsuarioLogado } from '../services/SessaoService';
 import { Musica, Usuario } from '../types';
-import { colors, typography } from '../theme';
+import { colors, radius, typography } from '../theme';
 
 export default function TelaMusicas() {
   const [usuario, setUsuario] = useState<Usuario | null>(() => getUsuarioLogado());
@@ -22,7 +22,6 @@ export default function TelaMusicas() {
         return;
       }
       setUsuario({ ...usuarioAtual });
-
       let ativo = true;
       setCarregando(true);
       setErro(false);
@@ -78,7 +77,7 @@ export default function TelaMusicas() {
           ) : (
             musicas.map((m) => {
               const liberada =
-                pontos >= m.pontuacaoDesbloqueio ||
+                pontos >= (m.pontuacaoDesbloqueio ?? 0) ||
                 Boolean(m.id && usuario?.musicas_desbloqueadas?.includes(m.id));
               return (
                 <MusicCard
@@ -114,7 +113,11 @@ const estilos = StyleSheet.create({
     width: '100%',
   },
   painelMusicas: {
-    padding: 0,
+    backgroundColor: colors.cards,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderColor: colors.cards,
+    padding: 20,
     width: '100%',
   },
   textoVazio: {
