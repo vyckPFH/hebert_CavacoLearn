@@ -22,67 +22,57 @@ De maneira geral, a arquitetura pode ser representada pelo seguinte fluxo:
 
 ---
 
-## 3. Estrutura geral 
+## 3. Estrutura geral
 
-O projeto está organizado em três áreas principais:
-
-- **CavacoLearn-Codigo/**: contém o código-fonte do projeto e os arquivos relacionados ao desenvolvimento dos módulos do sistema.
-- **documentacao/**: reúne os documentos de especificação e análise do sistema, incluindo casos de uso, requisitos, regras de negócio, informações sobre as interfaces, arquitetura, visão do produto e diagramas de banco de dados.
-- **README.md**: apresenta uma breve introdução ao projeto, as instruções iniciais e orientações para utilização e execução do projeto.
-
-A estrutura geral do repositório pode ser representada da seguinte maneira:
+A estrutura atual do projeto no repositório pode ser representada da seguinte maneira:
 
 ```text
-CavacoLearn/
-├── CavacoLearn-Codigo/
-│   ├── Cavaco_Learn/
-│   │   ├── src/
-│   │   │   ├── componentes/
-│   │   │   └── services/
-│   │   │   └── telas/
-│   │   │   └── theme/
-│   │   │   └── types/
-│   │   │   └── utils/
-│   ├── Cavaco_Learn-Web/
-│   │   │   ├── 
-│   │   │   └── 
-│   │   │   └── 
-│   │   ├── assets/
-│   │   ├── App.tsx
-│   │   ├── app.json
-│   │   ├── index.ts
-│   │   ├── package.json
-│   │   └── tsconfig.json
-│   │
-│   ├── CavacoLearn-Web/
-│   │   └── [Estrutura a ser definida após a implementação]
-│   │
-│   └── package.json
-│
-├── documentacao/
-│   ├── casos_de_uso/
-│   │   ├── UC01.md
-│   │   ├── [...]
-│   ├── interfaces/
-│   │   ├── interfaceApp.md
-│   │   └── interfaceWeb.md
-│   ├── arquitetura.md
-│   ├── BD.md
-│   ├── requisitos.md
-│   ├── regras_de_negocio.md
-│   └── visao.md
-│
-├── LICENSE
-└── README.md
+hebert_CavacoLearn/
+├── CavacoLearn-Codigo/                 # Código e materiais auxiliares de desenvolvimento
+│   └── Cavaco_Learn/                   # Aplicativo Expo: mobile e rotas administrativas Web
+│       ├── app/                        # Rotas do Expo Router e associação entre URL e tela
+│       │   ├── admin/                  # Rotas de gerenciamento administrativo
+│       │   ├── conteudo/                # Rota dinâmica para tópico, exercício ou música
+│       │   ├── nivel/                   # Rota dinâmica de detalhes de um nível
+│       │   ├── _layout.tsx              # Layout raiz, sessão e configuração da navegação
+│       │   └── *.tsx                    # Rotas de login, início, níveis, perfil e outras áreas
+│       ├── assets/                      # Imagens e recursos estáticos do aplicativo
+│       ├── src/                         # Implementação organizada por responsabilidade
+│       │   ├── componentes/             # Componentes visuais reutilizáveis
+│       │   │   └── PainelAdministrativo/ # Componentes compartilhados do painel
+│       │   ├── services/                # Firebase, autenticação, consultas e gravações
+│       │   ├── telas/                   # Telas completas usadas pelas rotas
+│       │   │   └── admin/               # Telas e proteção de acesso administrativo
+│       │   ├── theme/                   # Tokens visuais: cores, tipografia e medidas
+│       │   ├── types/                   # Modelos e contratos dos dados em TypeScript
+│       │   └── utils/                   # Funções auxiliares reutilizáveis
+│       ├── app.json                     # Configurações do Expo
+│       ├── package.json                 # Dependências e comandos do projeto
+│       ├── package-lock.json            # Versões resolvidas das dependências npm
+│       └── tsconfig.json                # Configurações do TypeScript
+├── documentacao/                        # Especificação e descrição do sistema
+│   ├── casos_de_uso/                    # Fluxos de interação por requisito e ator
+│   ├── interfaces/                      # Especificações visuais do app e painel
+│   ├── arquitetura.md                   # Organização e responsabilidades técnicas
+│   ├── BD.md                            # Modelo das coleções e relações de dados
+│   ├── requisitos.md                    # Requisitos funcionais e não funcionais
+│   ├── regras_de_negocio.md             # Regras que orientam o comportamento do sistema
+│   └── visao.md                         # Objetivo, escopo e visão do produto
+├── LICENSE                              # Termos de licença do repositório
+└── README.md                            # Apresentação e instruções iniciais do projeto
 ```
 
-A pasta `CavacoLearn-Codigo/` concentra os arquivos relacionados ao desenvolvimento. Dentro dela, a pasta `Cavaco_Learn/` contém o projeto do aplicativo móvel, desenvolvido com Expo e React Native. A pasta `CavacoLearn-Web/` contém o projeto do painel administrativo Web. Sua estrutura é desenvolvida com [...]
+### Representação das áreas do repositório
 
-A pasta `documentacao/` reúne os materiais utilizados para especificar e descrever o sistema. Nela estão organizados documentos como casos de uso, requisitos, regras de negócio, informações sobre as interfaces, arquitetura e banco de dados.
-
-O arquivo `README.md`, localizado na raiz do repositório, contém orientações gerais sobre o projeto. 
-
-A pasta `node_modules/`, quando gerada pela instalação das dependências, armazena as bibliotecas utilizadas pelo projeto. Como seu conteúdo é gerado automaticamente, não é considerado parte da estrutura principal do código-fonte e geralmente não deve ser versionado.
+- **`CavacoLearn-Codigo/`** agrupa o código-fonte do sistema e os materiais diretamente relacionados ao desenvolvimento.
+- **`Cavaco_Learn/`** é o projeto Expo/React Native. Ele atende ao aplicativo móvel e também fornece as rotas administrativas acessadas pela Web, reaproveitando serviços, tipos, componentes e autenticação. Portanto, o painel não é um projeto independente nesta estrutura.
+- **`app/`** contém os arquivos de rota do Expo Router. A hierarquia de pastas determina os caminhos da aplicação; por exemplo, `app/admin/` reúne endereços do painel, enquanto `app/conteudo/` e `app/nivel/` usam segmentos dinâmicos para identificar o item consultado.
+- **`src/`** concentra a implementação organizada em camadas. `componentes/` apresenta elementos de interface reutilizáveis; `telas/` compõe páginas completas; `services/` concentra acesso ao Firebase e operações de dados; `types/` descreve o formato dos dados; `theme/` centraliza decisões visuais; e `utils/` reúne funções auxiliares.
+- **`assets/`** guarda recursos estáticos incluídos no aplicativo, como imagens e ícones. Arquivos de conteúdo enviados por administradores devem ser armazenados no Firebase Storage, não nesta pasta do código.
+- **`documentacao/`** mantém os artefatos de análise e especificação. Os casos de uso registram interações, as interfaces descrevem a experiência visual, e os documentos da raiz detalham arquitetura, dados, requisitos, regras e visão do produto.
+- **`README.md`** serve como ponto de entrada para quem abre o repositório, com contexto e instruções gerais. **`LICENSE`** informa as condições de uso e distribuição do código.
+- **`package.json`, `package-lock.json`, `app.json` e `tsconfig.json`** configuram, respectivamente, dependências e comandos npm, versões resolvidas, opções do Expo e verificação TypeScript.
+- **`node_modules/` e `.expo/`** são diretórios gerados localmente pelas ferramentas de desenvolvimento. Não são parte da arquitetura-fonte do sistema e não devem ser incluídos na estrutura principal documentada.
 
 ---
 
@@ -120,12 +110,11 @@ Dentro da pasta `Cavaco_Learn/`, encontra-se a estrutura específica do aplicati
 Cavaco_Learn/
 ├── src/
 │   ├── componentes/
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   └── 
+│   │   ├── IconeNivel.tsx           # Mapeia opções de ícone para componentes Lucide
+│   │   ├── NivelCard.tsx            # Apresenta nível, progresso, ícone e cor opcionais
+│   │   ├── ContentRenderer.tsx      # Renderiza os blocos de conteúdo
+│   │   ├── index.ts                 # Reexporta componentes reutilizáveis
+│   │   └── PainelAdministrativo/    # Componentes compartilhados das telas administrativas
 │   ├── services/
 │   │   ├── exercicios.ts
 │   │   ├── firebase.ts
@@ -133,8 +122,9 @@ Cavaco_Learn/
 │   │   ├── musicas.ts
 │   │   ├── niveis.ts
 │   │   ├── topicos.ts
-│   │   └── usuarios.ts
-│   └── types/
+│   │   ├── UsuarioService.ts
+│   │   └── SessaoService.ts
+│   ├── types/
 │   │   ├── bloco.ts
 │   │   ├── exercicio.ts
 │   │   ├── index.ts
@@ -143,24 +133,21 @@ Cavaco_Learn/
 │   │   ├── nivel.ts
 │   │   ├── topico.ts
 │   │   └── usuario.ts
-│   └── telas/
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   └── 
+│   ├── telas/
+│   │   ├── TelaNiveis.tsx          # Lista os níveis disponíveis
+│   │   ├── TelaNivel.tsx           # Exibe tópicos e exercícios de um nível
+│   │   └── admin/
+│   │       ├── TelaAdminNiveis.tsx # CRUD administrativo de níveis
+│   │       └── useAdminGuard.ts    # Valida o acesso às telas administrativas
+│   ├── theme/
+│   │   ├── colors.ts               # Cores do tema
+│   │   ├── typography.ts           # Tipografia do tema
+│   │   └── index.ts                # Exportações do tema
 │   └── utils/
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   ├── 
-│   │   └──
+│       ├── alerta.ts               # Apresentação de alertas
+│       └── cores.ts                # Validação de cores hexadecimais
 ├── assets/
-├── App.tsx
 ├── app.json
-├── index.ts
 ├── package.json
 └── tsconfig.json
 ```
@@ -207,6 +194,8 @@ Contém as configurações do TypeScript, definindo parâmetros utilizados na ve
 
 Contém os componentes reutilizáveis, como pedaços de tela, botões, inputs, entre outros.
 
+`IconeNivel.tsx` mapeia as opções controladas de ícone para componentes da biblioteca Lucide. `NivelCard.tsx` exibe o ícone e a cor de destaque opcionais cadastrados para cada nível. A pasta `PainelAdministrativo/` reúne componentes compartilhados pelas telas administrativas.
+
 ### 5.11. Pasta `telas/`
 
 Contém a organização e estrutura completa das telas, conectando os componentes e funções oferecidas. 
@@ -214,6 +203,8 @@ Contém a organização e estrutura completa das telas, conectando os componente
 ### 5.12. Pasta `utils/`
 
 Contém funções utilitárias, como helpers e formatações.
+
+`cores.ts` valida cores no formato hexadecimal `#RRGGBB` antes de serem salvas ou renderizadas.
 
 ---
 
